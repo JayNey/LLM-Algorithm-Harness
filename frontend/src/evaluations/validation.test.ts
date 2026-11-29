@@ -165,3 +165,17 @@ test('刷新与历史导航可还原每个列表筛选和分页，不引入名�
     }
   }
 })
+
+test('质量分析默认关闭，开启时发送布尔字段', () => {
+  assert.equal(createPayload(draft).enable_quality_analysis, undefined)
+  assert.equal(
+    createPayload({ ...draft, enable_quality_analysis: false })
+      .enable_quality_analysis,
+    undefined,
+  )
+  assert.equal(
+    createPayload({ ...draft, enable_quality_analysis: true })
+      .enable_quality_analysis,
+    true,
+  )
+})

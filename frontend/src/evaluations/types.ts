@@ -29,6 +29,7 @@ export interface ProgressInfo {
   percentage?: number | null
 }
 export interface Evaluation {
+  enable_quality_analysis?: boolean
   reuse_history?: boolean
   reused_units?: number
   new_units?: number
@@ -100,6 +101,7 @@ export interface FailureDiagnostic {
 }
 
 export interface ProblemResult extends FailureDiagnostic {
+  quality_analysis?: QualityAnalysis
   reused?: boolean
   reuse_source?: ReuseSource | null
   original_cost_usd?: number | null
@@ -130,6 +132,7 @@ export interface EvaluationSnapshot extends Evaluation {
   resultError?: string | null
 }
 export interface CreatePayload {
+  enable_quality_analysis?: boolean
   reuse_history?: boolean
   api_key_id: string
   model: string
@@ -140,6 +143,7 @@ export interface CreatePayload {
   dataset_version_id?: string
 }
 export interface Draft {
+  enable_quality_analysis?: boolean
   reuse_history?: boolean
   api_key_id: string
   model: string
@@ -210,6 +214,33 @@ export interface ReuseSource {
   evaluation_id: string
   run_id: string
   result_id: string
+}
+
+export interface QualityScores {
+  overall_score: number | null
+  time_score: number | null
+  static_complexity: string | null
+  memory_score: number | null
+  peak_memory_bytes: number | null
+  readability_score: number | null
+  style_score: number | null
+}
+export interface QualityAnalysis {
+  status: string
+  reason: string | null
+  metrics: QualityScores | null
+  notes: string[]
+  iterations: { iteration: number; metrics: QualityScores | null }[]
+  evolution: {
+    available: boolean
+    reason: string | null
+    drops: {
+      iteration: number
+      metric: string
+      previous: number
+      current: number
+    }[]
+  }
 }
 export interface ReuseSummary {
   total_units: number

@@ -38,6 +38,7 @@ from api.db import (
 from api.db.engine import business_database_url
 from api.db.migrate import SCRIPT_LOCATION
 from api.db.models import WEB_EVALUATION_RUN_PREFIX
+from api.services.evaluation_quality import quality_reports, quality_summary, saved_quality
 from api.services.evaluation_reuse import new_cost, new_cost_unknown
 from src.error_analysis import normalize_message
 from src.models import NOT_EVALUABLE, ExecutionResult, IterationResult
@@ -216,6 +217,7 @@ def _problem_item(row: EvaluationResult) -> dict:
     return {
         "problem_id": row.problem_id,
         "strategy": row.strategy_name,
+        "quality_analysis": quality_summary(saved_quality(row)),
         "status": row.status,
         **_diagnostic_fields(_failure_diagnostic(row)),
         **(
@@ -528,6 +530,7 @@ def _allowed(metrics: dict, key: str, choices: frozenset[str]) -> str | None:
 def _execution_result(row: EvaluationResult) -> ExecutionResult:
     """In-memory result for the report generators. Nothing here is persisted."""
     metrics = row.metrics or {}
+    quality = saved_quality(row)
     count = _stored_iterations(row.metrics)
     iterations = (
         [IterationResult(iteration=index) for index in range(1, count + 1)]
@@ -558,7 +561,9 @@ def _execution_result(row: EvaluationResult) -> ExecutionResult:
         failure_category=_allowed(metrics, "failure_category", _FAILURE_CATEGORIES),  # type: ignore[arg-type]
         failure_mode=_allowed(metrics, "failure_mode", _FAILURE_MODES),  # type: ignore[arg-type]
         difficulty=_allowed(metrics, "difficulty", _DIFFICULTIES),  # type: ignore[arg-type]
-        iterations=iterations,
+        iterations=quality.iterations or iterations,
+        quality_metrics=quality.quality_metrics,
+        metadata=quality.metadata,
         error_message=row.error_message,
         total_tokens=int(metrics.get("total_tokens") or 0),
         execution_time_seconds=float(metrics.get("execution_time_seconds") or 0.0),
@@ -1370,6 +1375,7 @@ class EvaluationResultsService:
         body = _generated_text(
             lambda path: MarkdownGenerator.generate(metrics, results, path, config=config)
         )
+        body += quality_reports(results)[0]
         if config and (reuse := config.get("reuse")):
             body += f"\n## Incremental run\n\nReused units: {reuse['reused']}; new units: {reuse['new']}. New cost for this run: ${reuse['new_cost_usd']:.6f}.\n\nStrategy cost statistics retain original execution costs; only new calls are charged to this run.\n"
         return body
@@ -1382,6 +1388,7 @@ class EvaluationResultsService:
                 metrics, results, path, include_charts=True, config=config
             )
         )
+        body = body.replace("</body>", quality_reports(results)[1] + "</body>")
         if config and (reuse := config.get("reuse")):
             section = f"<section><h2>Incremental run</h2><p>Reused units: {reuse['reused']}; new units: {reuse['new']}. New cost for this run: ${reuse['new_cost_usd']:.6f}.</p><p>Strategy cost statistics retain original execution costs; only new calls are charged to this run.</p></section>"
             body = body.replace("</body>", section + "</body>")

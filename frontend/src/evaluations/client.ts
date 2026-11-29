@@ -16,6 +16,8 @@ import type {
   ProblemResult,
   ProblemSource,
   ProgressInfo,
+  QualityAnalysis,
+  QualityScores,
   ResultDetail,
   ResultSummary,
   StrategySummary,
@@ -172,6 +174,12 @@ function evaluation(value: unknown, field = 'evaluation'): Evaluation {
         }
       : {}),
     problem_count: count(data.problem_count, `${field}.problem_count`),
+    ...('enable_quality_analysis' in data && {
+      enable_quality_analysis: boolean(
+        data.enable_quality_analysis,
+        `${field}.enable_quality_analysis`,
+      ),
+    }),
     ...('reuse_history' in data
       ? {
           reuse_history: boolean(data.reuse_history, `${field}.reuse_history`),
@@ -394,6 +402,12 @@ function problemResult(value: unknown, field: string): ProblemResult {
           ),
         }
       : {}),
+    ...('quality_analysis' in data && {
+      quality_analysis: qualityAnalysis(
+        data.quality_analysis,
+        `${field}.quality_analysis`,
+      ),
+    }),
     iterations: nullable(data.iterations, number, `${field}.iterations`),
     tokens: nullable(data.tokens, number, `${field}.tokens`),
     execution_time: nullable(
@@ -401,6 +415,72 @@ function problemResult(value: unknown, field: string): ProblemResult {
       number,
       `${field}.execution_time`,
     ),
+  }
+}
+function qualityScores(value: unknown, field: string): QualityScores {
+  const data = record(value, field)
+  return {
+    overall_score: nullable(
+      data.overall_score,
+      number,
+      field + '.overall_score',
+    ),
+    time_score: nullable(data.time_score, number, field + '.time_score'),
+    static_complexity: nullable(
+      data.static_complexity,
+      text,
+      field + '.static_complexity',
+    ),
+    memory_score: nullable(data.memory_score, number, field + '.memory_score'),
+    peak_memory_bytes: nullable(
+      data.peak_memory_bytes,
+      number,
+      field + '.peak_memory_bytes',
+    ),
+    readability_score: nullable(
+      data.readability_score,
+      number,
+      field + '.readability_score',
+    ),
+    style_score: nullable(data.style_score, number, field + '.style_score'),
+  }
+}
+function qualityAnalysis(value: unknown, field: string): QualityAnalysis {
+  const data = record(value, field)
+  const evolution = record(data.evolution, field + '.evolution')
+  return {
+    status: text(data.status, field + '.status'),
+    reason: nullable(data.reason, text, field + '.reason'),
+    metrics: nullable(data.metrics, qualityScores, field + '.metrics'),
+    notes: array(data.notes, text, field + '.notes'),
+    iterations: array(
+      data.iterations,
+      (value, field) => {
+        const item = record(value, field)
+        return {
+          iteration: count(item.iteration, field + '.iteration'),
+          metrics: nullable(item.metrics, qualityScores, field + '.metrics'),
+        }
+      },
+      field + '.iterations',
+    ),
+    evolution: {
+      available: boolean(evolution.available, field + '.evolution.available'),
+      reason: nullable(evolution.reason, text, field + '.evolution.reason'),
+      drops: array(
+        evolution.drops,
+        (value, field) => {
+          const item = record(value, field)
+          return {
+            iteration: count(item.iteration, field + '.iteration'),
+            metric: text(item.metric, field + '.metric'),
+            previous: number(item.previous, field + '.previous'),
+            current: number(item.current, field + '.current'),
+          }
+        },
+        field + '.evolution.drops',
+      ),
+    },
   }
 }
 function detail(value: unknown): ResultDetail {

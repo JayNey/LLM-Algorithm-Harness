@@ -74,6 +74,7 @@ export function createPayload(draft: Draft): CreatePayload {
   if (draft.dataset_version_id)
     payload.dataset_version_id = draft.dataset_version_id
   if (draft.reuse_history) payload.reuse_history = true
+  if (draft.enable_quality_analysis) payload.enable_quality_analysis = true
   return payload
 }
 

@@ -20,6 +20,10 @@ class EvaluationCreateRequest(BaseModel):
     reuse_history: bool = Field(
         False, description="Reuse compatible completed units from your own history"
     )
+    enable_quality_analysis: bool = Field(
+        False,
+        description="Analyze code quality and multi-round evolution; uses extra CPU and sandbox time",
+    )
     timeout_seconds: int = Field(
         300,
         ge=1,

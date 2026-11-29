@@ -673,3 +673,29 @@ test('关闭复用及账号切换清除迟到预览，未填全不发预览请�
   assert.equal(h.store.getState().reusePreview, null)
   assert.equal(h.store.getState().previewPending, false)
 })
+
+test('切换质量开关使复用预览失效，忽略迟到响应并重置草稿默认', async () => {
+  const old = Promise.withResolvers<import('./types.ts').ReusePreview>()
+  const fresh = Promise.withResolvers<import('./types.ts').ReusePreview>()
+  const calls: CreatePayload[] = []
+  const h = setup({
+    reusePreview: async (payload) => {
+      calls.push(payload)
+      return calls.length === 1 ? old.promise : fresh.promise
+    },
+  })
+  h.store.getState().setDraft({ reuse_history: true })
+  h.store.getState().setDraft({ enable_quality_analysis: true })
+  assert.equal(calls[0].enable_quality_analysis, undefined)
+  assert.equal(calls[1].enable_quality_analysis, true)
+  const preview = { total_units: 1, reused_units: 0, new_units: 1, units: [] }
+  fresh.resolve(preview)
+  await new Promise((resolve) => setImmediate(resolve))
+  old.resolve({ ...preview, reused_units: 1, new_units: 0 })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(h.store.getState().reusePreview, preview)
+  await h.store.getState().submit()
+  assert.equal(h.payloads[0].enable_quality_analysis, true)
+  h.store.getState().startNewDraft()
+  assert.equal(!!h.store.getState().draft.enable_quality_analysis, false)
+})

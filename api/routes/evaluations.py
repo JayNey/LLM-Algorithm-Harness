@@ -110,6 +110,7 @@ def preview_evaluation_reuse(
         model=request.model,
         api_key_id=request.api_key_id,
         generation_timeout_seconds=request.generation_timeout_seconds,
+        enable_quality_analysis=request.enable_quality_analysis,
         budget_cap_usd=request.budget_cap_usd,
         dataset_version_id=getattr(request, "dataset_version_id", None),
     )

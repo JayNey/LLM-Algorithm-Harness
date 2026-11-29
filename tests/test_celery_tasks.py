@@ -2767,3 +2767,226 @@ def test_web_incremental_rejects_corrupt_or_incompatible_plan(
         _execute_for_reuse(db_session, target)
     assert integration_harness.execute_calls == []
     assert db_session.query(EvaluationResult).filter_by(evaluation_id=target).count() == 0
+
+
+@pytest.fixture
+def real_quality_runtime(monkeypatch, auth_ok):
+    """Real strategies, Harness and analyzers; only model and sandbox are offline doubles."""
+    from src.models import LLMResponse, SandboxResult, TokenUsage
+
+    class Client:
+        def generate(self, *args, **kwargs):
+            return LLMResponse(
+                text="```python\ndef solution(nums, target):\n    return [0, 1]\n```",
+                model="test-model",
+                usage=TokenUsage(prompt_tokens=1, completion_tokens=1, total_tokens=2),
+            )
+
+    sandbox = Mock()
+    sandbox.health_check.return_value = (True, "OK")
+    sandbox.execute.return_value = SandboxResult(status="success", all_passed=True)
+    sandbox.execute_with_memory_profiling.return_value = {
+        1: {"peak_bytes": 128, "current_bytes": 64}
+    }
+
+    def prepare(config):
+        assert config.backend == "docker"  # Web never opts into host execution.
+        sandbox.config = config
+        return sandbox
+
+    monkeypatch.setattr("src.harness.LLMClient", lambda config: Client())
+    monkeypatch.setattr("src.harness.SandboxExecutor", prepare)
+    monkeypatch.setattr(run_evaluation_task, "update_state", lambda *args, **kwargs: None)
+    return sandbox
+
+
+@pytest.mark.parametrize("enabled,fail_analysis", [(False, False), (True, False), (True, True)])
+def test_web_worker_real_quality_persists_and_reopens(
+    db_session, real_quality_runtime, monkeypatch, enabled, fail_analysis
+):
+    from api.services.evaluation_quality import quality_summary, saved_quality
+    from api.services.evaluation_results_service import _execution_result, _problem_item
+    from src.code_quality.analyzer import CodeQualityAnalyzer
+
+    eid = _seed_evaluation(db_session, problem_ids=["p1"], strategy_names=["vanilla"])
+    db_session.get(Evaluation, eid).enable_quality_analysis = enabled
+    db_session.commit()
+    analyze = CodeQualityAnalyzer.analyze
+    calls = []
+
+    def observe(self, code, *args, **kwargs):
+        calls.append(code)
+        if fail_analysis:
+            raise RuntimeError("unavailable analyzer")
+        return analyze(self, code, *args, **kwargs)
+
+    monkeypatch.setattr(CodeQualityAnalyzer, "analyze", observe)
+    assert _execute_for_reuse(db_session, eid)["status"] == "completed"
+    row = db_session.query(EvaluationResult).filter_by(evaluation_id=eid).one()
+    original = row.execution_payload
+    summary = _problem_item(row)["quality_analysis"]
+    assert row.status == "success"  # Analysis errors never replace primary outcome.
+    if enabled and not fail_analysis:
+        assert summary["metrics"]["time_score"] == 97.5
+        assert summary["metrics"]["peak_memory_bytes"] == 128
+        assert summary["metrics"]["overall_score"] is not None
+        assert calls
+        real_quality_runtime.execute_with_memory_profiling.assert_called_once()
+    elif enabled:
+        assert summary["status"] == "failed"
+        assert summary["metrics"] is None
+    else:
+        assert summary["status"] == "disabled"
+        assert calls == []
+        real_quality_runtime.execute_with_memory_profiling.assert_not_called()
+    call_count = len(calls)
+    assert _execute_for_reuse(db_session, eid)["status"] == "completed"
+    db_session.expunge_all()
+    row = db_session.query(EvaluationResult).filter_by(evaluation_id=eid).one()
+    assert row.execution_payload == original
+    assert quality_summary(saved_quality(row)) == summary
+    assert _execution_result(row).quality_metrics == saved_quality(row).quality_metrics
+    assert len(calls) == call_count
+    assert db_session.query(EvaluationResult).filter_by(evaluation_id=eid).count() == 1
+
+
+def test_web_quality_sandbox_preflight_never_falls_back(db_session, real_quality_runtime):
+    eid = _seed_evaluation(db_session, problem_ids=["p1"], strategy_names=["vanilla"])
+    db_session.get(Evaluation, eid).enable_quality_analysis = True
+    db_session.commit()
+    real_quality_runtime.health_check.return_value = (False, "container unavailable")
+    with pytest.raises(RuntimeError, match="Sandbox preflight failed"):
+        _execute_for_reuse(db_session, eid)
+    assert _reload(db_session, Evaluation, eid).status == "failed"
+    real_quality_runtime.execute.assert_not_called()
+    real_quality_runtime.execute_with_memory_profiling.assert_not_called()
+    assert db_session.query(EvaluationResult).count() == 0
+
+
+def test_web_multi_round_quality_and_replay(db_session, real_quality_runtime, monkeypatch):
+    from api.services.evaluation_quality import quality_summary, saved_quality
+    from src.models import SandboxResult
+    from src.task_service import TaskStore
+
+    eid = _seed_evaluation(db_session, problem_ids=["p1"], strategy_names=["multi_round_feedback"])
+    db_session.get(Evaluation, eid).enable_quality_analysis = True
+    db_session.commit()
+    real_quality_runtime.execute.side_effect = [
+        SandboxResult(status="failed", all_passed=False),
+        SandboxResult(status="success", all_passed=True),
+    ]
+    from src.tasks import evaluation as module
+
+    build = module._build_harness
+
+    def two_round_runtime(*args):
+        harness, configs, runtimes = build(*args)
+        configs["multi_round_feedback"].max_iterations = 2
+        return harness, configs, runtimes
+
+    monkeypatch.setattr(module, "_build_harness", two_round_runtime)
+    save = TaskStore.save
+    lost = False
+
+    def crash_after_saved(store, record):
+        nonlocal lost
+        save(store, record)
+        if not lost and any(unit.status == "completed" for unit in record.units):
+            lost = True
+            raise SystemExit("quality checkpoint persisted")
+
+    with monkeypatch.context() as m:
+        m.setattr(TaskStore, "save", crash_after_saved)
+        with pytest.raises(SystemExit, match="quality checkpoint persisted"):
+            _execute_for_reuse(db_session, eid)
+    assert lost
+    assert _execute_for_reuse(db_session, eid)["status"] == "completed"
+    row = db_session.query(EvaluationResult).filter_by(evaluation_id=eid).one()
+    summary = quality_summary(saved_quality(row))
+    assert len(summary["iterations"]) == 2
+    assert all(item["metrics"]["time_score"] == 97.5 for item in summary["iterations"])
+    assert summary["evolution"]["available"] is True
+    before = row.execution_payload
+    assert _execute_for_reuse(db_session, eid)["status"] == "completed"
+    assert row.execution_payload == before
+    assert real_quality_runtime.execute.call_count == 2
+    ev = _reload(db_session, Evaluation, eid)
+    assert ev.completed_count == 1 and ev.failed_count == 0
+
+
+@pytest.mark.parametrize("change_config", [False, True])
+def test_web_quality_pause_resume_preserves_metrics(
+    db_session, real_quality_runtime, change_config
+):
+    from api.services.evaluation_results_service import _problem_item
+
+    eid = _seed_evaluation(db_session, problem_ids=["p1", "p2"], strategy_names=["vanilla"])
+    ev = db_session.get(Evaluation, eid)
+    ev.enable_quality_analysis = True
+    db_session.commit()
+    with patch.object(run_evaluation_task, "update_state") as progress:
+
+        def pause_after_one(*args, **kwargs):
+            row = db_session.get(Evaluation, eid)
+            if row.completed_count == 1:
+                db_session.get(AsyncTask, row.async_task_id).status = "paused"
+                db_session.commit()
+
+        progress.side_effect = pause_after_one
+        assert _execute_for_reuse(db_session, eid)["status"] == "paused"
+    row = db_session.query(EvaluationResult).filter_by(evaluation_id=eid).one()
+    first_problem_id = row.problem_id
+    before = _problem_item(row)["quality_analysis"]
+    ev = db_session.get(Evaluation, eid)
+    ev.status = "pending"
+    ev.enable_quality_analysis = not change_config
+    db_session.get(AsyncTask, ev.async_task_id).status = "pending"
+    db_session.commit()
+    if change_config:
+        with pytest.raises(ValueError, match="fingerprint"):
+            _execute_for_reuse(db_session, eid)
+        assert real_quality_runtime.execute_with_memory_profiling.call_count == 1
+    else:
+        assert _execute_for_reuse(db_session, eid)["status"] == "completed"
+        assert real_quality_runtime.execute_with_memory_profiling.call_count == 2
+    first = (
+        db_session.query(EvaluationResult)
+        .filter_by(evaluation_id=eid, problem_id=first_problem_id)
+        .one()
+    )
+    assert _problem_item(first)["quality_analysis"] == before
+
+
+def test_web_quality_no_memory_samples_and_compatible_reuse(db_session, real_quality_runtime):
+    from api.services.evaluation_quality import quality_summary, saved_quality
+    from api.services.evaluation_reuse import build_plan, reuse_summary
+
+    real_quality_runtime.execute_with_memory_profiling.return_value = {}
+    source = _seed_evaluation(db_session, problem_ids=["p1"], strategy_names=["vanilla"])
+    db_session.get(Evaluation, source).enable_quality_analysis = True
+    db_session.commit()
+    assert _execute_for_reuse(db_session, source)["status"] == "completed"
+    row = db_session.query(EvaluationResult).filter_by(evaluation_id=source).one()
+    summary = quality_summary(saved_quality(row))
+    assert summary["status"] == "partial"
+    assert summary["metrics"]["peak_memory_bytes"] is None
+    assert summary["metrics"]["memory_score"] is None
+    assert "memory_score_unavailable" in summary["notes"]
+    target = _seed_evaluation(
+        db_session, problem_ids=["p1"], strategy_names=["vanilla"], seed_problem_ids=[]
+    )
+    ev = db_session.get(Evaluation, target)
+    ev.enable_quality_analysis = True
+    ev.reuse_history = True
+    ev.reuse_plan = build_plan(ev, sessionmaker(bind=db_session.get_bind()))
+    ev.reused_units = reuse_summary(ev.reuse_plan)["reused_units"]
+    assert ev.reused_units == 1
+    db_session.commit()
+    with patch(
+        "src.tasks.evaluation._build_harness",
+        side_effect=AssertionError("reused quality needs no runtime"),
+    ):
+        assert _execute_for_reuse(db_session, target)["status"] == "completed"
+    reused = db_session.query(EvaluationResult).filter_by(evaluation_id=target).one()
+    assert quality_summary(saved_quality(reused)) == summary
+    assert real_quality_runtime.execute_with_memory_profiling.call_count == 1

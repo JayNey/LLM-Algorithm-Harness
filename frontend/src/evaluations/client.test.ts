@@ -472,3 +472,46 @@ test('增量客户端预览保持复用与版本参数并拒绝不一致计数',
     invalid.reusePreview({ ...payload, reuse_history: true }),
   )
 })
+
+test('质量配置和安全结果投影保留 null，旧响应继续可读', async () => {
+  const scores = {
+    overall_score: 0,
+    time_score: null,
+    static_complexity: null,
+    memory_score: null,
+    peak_memory_bytes: null,
+    readability_score: 0,
+    style_score: null,
+  }
+  const quality = {
+    status: 'partial',
+    reason: 'partial_metrics',
+    metrics: scores,
+    notes: ['memory_score_unavailable'],
+    iterations: [{ iteration: 1, metrics: scores }],
+    evolution: { available: false, reason: 'insufficient_rounds', drops: [] },
+  }
+  const data = {
+    ...detail,
+    problems: page([
+      { ...detail.problems.items[0], quality_analysis: quality },
+    ]),
+  }
+  const result = await clientFor(data).result('eval1', { limit: 20, offset: 0 })
+  assert.deepEqual(result.problems.items[0].quality_analysis, quality)
+  assert.equal(
+    (
+      await clientFor({ ...evaluation, enable_quality_analysis: true }).get(
+        'eval1',
+      )
+    ).enable_quality_analysis,
+    true,
+  )
+  assert.equal(
+    (await clientFor(evaluation).get('eval1')).enable_quality_analysis,
+    undefined,
+  )
+  await assert.rejects(
+    clientFor({ ...evaluation, enable_quality_analysis: 'yes' }).get('eval1'),
+  )
+})

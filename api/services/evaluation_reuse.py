@@ -18,22 +18,31 @@ PLAN_VERSION = 1
 WEB_EXECUTION_VERSION = 1
 
 
-def execution_config(llm: LLMConfig, names: list[str]) -> HarnessConfig:
+def execution_config(
+    llm: LLMConfig, names: list[str], enable_quality_analysis: bool = False
+) -> HarnessConfig:
     return HarnessConfig(
         llm_config=llm,
         sandbox_config=SandboxConfig(),
         dataset_path="db://evaluations",
         strategies=[StrategyConfig(name=name) for name in names],
         budget_cap_usd=None,
-        enable_quality_analysis=False,
+        enable_quality_analysis=enable_quality_analysis,
     )
 
 
-def execution_fingerprint(llm: LLMConfig, strategy: str) -> str:
+def execution_fingerprint(
+    llm: LLMConfig, strategy: str, enable_quality_analysis: bool = False
+) -> str:
     return hash_json(
         {
             "web_execution_version": WEB_EXECUTION_VERSION,
-            "execution": compute_execution_fingerprint(execution_config(llm, [strategy])),
+            # CLI fingerprints intentionally exclude optional analyses. Web
+            # promises complete persisted analysis, so opt-in must differ.
+            **({"enable_quality_analysis": True} if enable_quality_analysis else {}),
+            "execution": compute_execution_fingerprint(
+                execution_config(llm, [strategy], enable_quality_analysis)
+            ),
         }
     )
 
@@ -71,6 +80,8 @@ def validate_plan(evaluation: Evaluation) -> dict[str, Any]:
         if (
             plan["model"] != evaluation.model
             or plan["timeout"] != evaluation.effective_generation_timeout
+            or plan.get("enable_quality_analysis", False)
+            != bool(evaluation.enable_quality_analysis)
         ):
             raise ValueError
     except (KeyError, TypeError, ValueError):
@@ -91,7 +102,8 @@ def build_plan(
     if ctx.missing_problems:
         raise ValueError("One or more selected problems are unavailable or invalid")
     fingerprints = {
-        name: execution_fingerprint(ctx.llm_config, name) for name in evaluation.strategy_names
+        name: execution_fingerprint(ctx.llm_config, name, bool(evaluation.enable_quality_analysis))
+        for name in evaluation.strategy_names
     }
     problems = {pid: _freeze_problem(ctx, pid) for pid in evaluation.problem_ids}
     problem_fingerprints = {
@@ -164,6 +176,7 @@ def build_plan(
         "version": PLAN_VERSION,
         "model": evaluation.model,
         "timeout": evaluation.effective_generation_timeout,
+        "enable_quality_analysis": bool(evaluation.enable_quality_analysis),
         "llm": ctx.llm_config.model_dump(mode="json", exclude={"api_key"}),
         "problems": problems,
         "units": units,

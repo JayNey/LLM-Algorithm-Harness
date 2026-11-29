@@ -102,7 +102,7 @@ def proxy(tmp_path):
             try:
                 session.get(url + "/api/v1/health", timeout=0.2)
                 break
-            except requests.ConnectionError:
+            except (requests.ConnectionError, requests.Timeout):
                 time.sleep(0.02)
         else:
             pytest.fail("nginx did not start")
@@ -122,6 +122,27 @@ def test_nginx_runtime_pid_is_isolated(proxy):
     pid_file = state["runtime"] / "logs/nginx.pid"
     assert pid_file.is_file(), "nginx must use the writable test prefix for runtime files"
     assert int(pid_file.read_text(encoding="utf-8")) == state["pid"]
+
+
+def test_proxy_startup_retries_read_timeout(monkeypatch, request):
+    get = requests.Session.get
+    startup_requests = 0
+
+    def slow_first_probe(session, url, **kwargs):
+        nonlocal startup_requests
+        if url.endswith("/api/v1/health") and kwargs.get("timeout") == 0.2:
+            startup_requests += 1
+            if startup_requests == 1:
+                raise requests.ReadTimeout("nginx accepted the connection before it was responsive")
+        return get(session, url, **kwargs)
+
+    monkeypatch.setattr(requests.Session, "get", slow_first_probe)
+    try:
+        _, session, url = request.getfixturevalue("proxy")
+    except requests.ReadTimeout:
+        pytest.fail("A transient read timeout must not abort nginx startup")
+    assert startup_requests >= 2
+    assert session.get(url + "/api/v1/health", timeout=5).status_code == 200
 
 
 @pytest.mark.parametrize("path", ["/login", "/results/evaluation-123"])

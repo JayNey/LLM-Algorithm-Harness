@@ -932,6 +932,10 @@
           "reuse_history": {
             "type": "boolean",
             "default": false
+          },
+          "enable_quality_analysis": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -1083,6 +1087,10 @@
             "type": "integer",
             "minimum": 0.0,
             "default": 0
+          },
+          "enable_quality_analysis": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -2123,6 +2131,10 @@
                 "type": "null"
               }
             ]
+          },
+          "enable_quality_analysis": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "type": "object",
