@@ -144,3 +144,18 @@ def function_three(z):
         code = "def f(x): return x"
         result = analyzer.analyze(code)
         assert isinstance(result.issues, list)
+
+
+def test_failed_flake8_does_not_fabricate_zero_issues(monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(
+        "src.code_quality.readability_analyzer.subprocess.run",
+        Mock(return_value=Mock(returncode=2, stdout="", stderr="tool failure")),
+    )
+    analyzer = ReadabilityAnalyzer()
+    monkeypatch.setattr(analyzer, "_run_pylint", lambda code: None)
+    monkeypatch.setattr(analyzer, "_run_radon", lambda code: None)
+    result = analyzer.analyze("x=1")
+    assert result.flake8_issues is None
+    assert result.readability_score is None

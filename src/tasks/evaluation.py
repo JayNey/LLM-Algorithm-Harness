@@ -305,6 +305,7 @@ def _run_owned_evaluation(self: EvaluationTask, evaluation_id: str) -> dict[str,
         config_fingerprint = TaskService.config_fingerprint(
             {
                 "evaluation_id": evaluation_id,
+                **({"enable_quality_analysis": True} if evaluation.enable_quality_analysis else {}),
                 **(
                     {"plan": validate_plan(evaluation)["digest"]}
                     if evaluation.reuse_history
@@ -792,6 +793,7 @@ class _EvalContext:
     problem_sources: dict[str, str] = field(default_factory=dict)
     dataset_version_id: str | None = None
     retry_budget: _EvaluationRetryBudget | None = None
+    enable_quality_analysis: bool = False
 
 
 @dataclass
@@ -1006,7 +1008,9 @@ def _resolve_execution_context(
         llm_config._enforce_retry_deadline = True
         for selection in plan["units"]:
             if (
-                execution_fingerprint(llm_config, selection["strategy"])
+                execution_fingerprint(
+                    llm_config, selection["strategy"], bool(evaluation.enable_quality_analysis)
+                )
                 != selection["execution_fingerprint"]
             ):
                 raise ValueError("Incremental execution configuration is incompatible")
@@ -1066,6 +1070,7 @@ def _resolve_execution_context(
             )
     return _EvalContext(
         llm_config=llm_config,
+        enable_quality_analysis=bool(evaluation.enable_quality_analysis),
         problem_map=problem_map,
         missing_problems=missing,
         missing_reasons=missing_reasons,
@@ -1239,7 +1244,7 @@ def _build_harness(
         ``{strategy_name: (strategy_instance, sandbox)}``。
     """
     strategy_configs = {name: StrategyConfig(name=name) for name in strategy_names}
-    config = execution_config(ctx.llm_config, list(strategy_configs))
+    config = execution_config(ctx.llm_config, list(strategy_configs), ctx.enable_quality_analysis)
     harness = AlgorithmHarness(config)
     harness.pricing_manager = ctx.pricing_manager
     if ctx.retry_budget is not None:
@@ -1309,12 +1314,17 @@ def _make_worker(
         if retry_budget is not None:
             retry_budget.begin_unit(problem.difficulty)
         result = harness._execute_problem(strategy_config, problem, strategy, sandbox)
+        result.metadata["enable_quality_analysis"] = harness.config.enable_quality_analysis
+        if harness.config.enable_quality_analysis and result.quality_metrics is None:
+            result.metadata["quality_analysis_reason"] = (
+                "analysis_failed" if result.generated_code else "no_code"
+            )
         if frozen is not None:
             result.metadata["problem_snapshot"] = _problem_metadata(frozen)
         result.metadata["executed_strategy"] = selected
         result.metadata["cost_downgraded"] = selected != unit.strategy
         result.metadata["execution_fingerprint"] = execution_fingerprint(
-            harness.config.llm_config, selected
+            harness.config.llm_config, selected, harness.config.enable_quality_analysis
         )
         if retry_budget is not None:
             retry_budget.call_cost.write_result(result)

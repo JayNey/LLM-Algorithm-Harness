@@ -90,6 +90,9 @@ class Evaluation(Base):
     dataset_version_id: Mapped[str | None] = mapped_column(String(64))
     problem_count: Mapped[int] = mapped_column(Integer, default=0)
     reuse_history: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    enable_quality_analysis: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0"
+    )
     reuse_plan: Mapped[dict | None] = mapped_column(JSON)
     reused_units: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     api_key_id: Mapped[str | None] = mapped_column(String(64))

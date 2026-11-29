@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>变更说明 · Web 普通评估可选质量分析，最终与逐轮指标保存后可在详情和报告重新读取。</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #fafbfc;
+  --ink: #202a35;
+  --muted: #566575;
+  --line: #dbe2e8;
+  --accent: #245b85;
+  --highlight: #edf3f7;
+  --hover: #e9eef3;
+  --code-bg: #edf0f4;
+  --code-ink: #263443;
+  --success: #236d4f;
+  --failure: #a83131;
+  --text: 15px;
+  --small: 13px;
+  --label: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #181d23;
+    --ink: #e4eaf0;
+    --muted: #a4b1be;
+    --line: #35404b;
+    --accent: #94c6ec;
+    --highlight: #222e39;
+    --hover: #27323d;
+    --code-bg: #10161d;
+    --code-ink: #e0e8f0;
+    --success: #8ed8b5;
+    --failure: #ffb0a8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text)/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1040px; margin: auto; padding: 32px 32px 48px; }
+.eyebrow { color: var(--accent); font-size: var(--label); font-weight: 500; letter-spacing: .08em; }
+h1 { margin: 8px 0 12px; max-width: 32em; font-size: 28px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+h3 { margin: 0 0 4px; color: var(--muted); font-size: var(--label); font-weight: 500; }
+p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+strong { font-weight: 500; }
+.meta { margin-bottom: 24px; color: var(--muted); font-size: var(--small); overflow-wrap: anywhere; }
+.meta p + p { margin-top: 2px; }
+article { padding: 20px 0 12px; border-top: 1px solid var(--line); }
+article header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.number { color: var(--muted); font: var(--label)/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.comparison section { min-width: 0; padding: 12px; }
+.after { background: var(--highlight); border-radius: 4px; }
+.after h3 { color: var(--accent); }
+.reason { margin-top: 12px; font-size: var(--small); color: var(--muted); }
+.reason strong { margin-right: 8px; color: var(--ink); }
+summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: var(--small); font-weight: 500; border-radius: 4px; }
+summary:hover { background: var(--hover); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count, .tag { color: var(--muted); font-size: var(--label); font-weight: 400; }
+.count { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.file { min-width: 0; padding: 0 0 16px; scroll-margin-top: 20px; }
+.file:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+.file-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.file-heading code { min-width: 0; font-size: var(--small); overflow-wrap: anywhere; }
+.tag { white-space: nowrap; }
+pre { margin: 8px 0 0; padding: 12px 16px; overflow: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 4px; font: var(--small)/1.65 ui-monospace, Consolas, monospace; tab-size: 2; }
+footer { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+footer h2 { margin-bottom: 8px; }
+.check { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.status { padding-top: 2px; font-size: var(--label); font-weight: 500; }
+.passed { color: var(--success); }
+.failed { color: var(--failure); }
+.not-run, .unknown { color: var(--muted); }
+.check p { margin-top: 2px; color: var(--muted); font-size: var(--small); }
+.more { border-top: 1px solid var(--line); }
+.more > summary { padding-block: 12px; }
+.diagram { margin: 0; padding: 20px 0; border-top: 1px solid var(--line); }
+.diagram figcaption { margin-bottom: 12px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.diagram-svg { display: block; max-width: 100%; height: auto; margin: auto; overflow: visible; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.diagram-svg text { fill: var(--ink); }
+.diagram-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.diagram-svg marker path { fill: var(--muted); }
+.diagram-edge-label { fill: var(--page); }
+.diagram-svg .diagram-edge-text { fill: var(--muted); font-size: 12px; }
+.diagram-node rect { fill: var(--page); stroke: var(--line); stroke-width: 1.5; }
+.diagram-node.modified rect { fill: var(--highlight); stroke: var(--accent); }
+.diagram-node.added rect { stroke: var(--success); }
+.diagram-node.deleted rect { stroke: var(--failure); stroke-dasharray: 4 3; }
+.diagram-svg .diagram-kind { fill: var(--muted); font-size: 11px; }
+.diagram-node[href] { cursor: pointer; }
+.diagram-node[href]:hover rect, .diagram-node[href]:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.diagram-node[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.diagram-hint { margin-top: 12px; color: var(--muted); font-size: var(--small); text-align: center; }
+.diagram-comparison { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.diagram-comparison > section { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.diagram-comparison > section > h3 { margin-bottom: 12px; }
+.diagram-compact { display: none; }
+@media (max-width: 999px) {
+  .diagram-wide { display: none; }
+  .diagram-compact { display: block; }
+}
+@media (max-width: 640px) {
+  main { padding: 24px 16px 32px; }
+  h1 { font-size: 24px; }
+  .meta { margin-bottom: 20px; }
+  article { padding-top: 16px; }
+  article header { gap: 8px; }
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .check { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+  pre { padding: 12px; }
+  .diagram-comparison { grid-template-columns: minmax(0,1fr); }
+  .diagram-comparison > section { padding: 12px 0; border: 0; }
+}
+</style></head><body><main><div class="eyebrow">COMET / 变更说明</div><h1>Web 普通评估可选质量分析，最终与逐轮指标保存后可在详情和报告重新读取。</h1><div class="meta"><p>比较范围 · 基线 666af9f26176a40566014dcbadcd70408a483777；仅本 worktree 的 #530 改动。34 个业务/测试/用户文档文件，另含 Comet 规格、报告与浏览器证据。</p><p>生成时间 · 2026-11-29T01:34:08.256Z</p></div><figure class="diagram"><figcaption>质量结果的数据路径</figcaption><div class="diagram-wide"><svg class="diagram-svg" width="624" height="82" viewBox="0 0 624 82" role="group" aria-labelledby="walkthrough-diagram-0-wide-title walkthrough-diagram-0-wide-description"><title id="walkthrough-diagram-0-wide-title">质量结果的数据路径</title><desc id="walkthrough-diagram-0-wide-description">创建开关 → 原沙箱与分析器; 原沙箱与分析器 → 保存并安全投影; 保存并安全投影 → 详情与报告</desc><defs><marker id="walkthrough-diagram-0-wide-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs><path class="diagram-edge" d="M 132 41 C 152 41, 152 41, 169 41" marker-end="url(#walkthrough-diagram-0-wide-arrow)"/><path class="diagram-edge" d="M 292 41 C 312 41, 312 41, 329 41" marker-end="url(#walkthrough-diagram-0-wide-arrow)"/><path class="diagram-edge" d="M 452 41 C 472 41, 472 41, 489 41" marker-end="url(#walkthrough-diagram-0-wide-arrow)"/><a class="diagram-node modified" href="#walkthrough-file-0-0" aria-label="创建开关 · api/models.py"><rect x="12" y="12" width="120" height="58" rx="5"/><text class="diagram-kind" x="72" y="29" text-anchor="middle"><tspan x="72" dy="0">修改</tspan></text><text class="" x="72" y="47" text-anchor="middle"><tspan x="72" dy="0">创建开关</tspan></text></a><a class="diagram-node modified" href="#walkthrough-file-0-1" aria-label="原沙箱与分析器 · src/tasks/evaluation.py"><rect x="172" y="12" width="120" height="58" rx="5"/><text class="diagram-kind" x="232" y="29" text-anchor="middle"><tspan x="232" dy="0">修改</tspan></text><text class="" x="232" y="47" text-anchor="middle"><tspan x="232" dy="0">原沙箱与分析器</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-1-0" aria-label="保存并安全投影 · api/services/evaluation_quality.py"><rect x="332" y="12" width="120" height="58" rx="5"/><text class="diagram-kind" x="392" y="29" text-anchor="middle"><tspan x="392" dy="0">新增</tspan></text><text class="" x="392" y="47" text-anchor="middle"><tspan x="392" dy="0">保存并安全投影</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-1-1" aria-label="详情与报告 · frontend/src/evaluations/QualityAnalysis.tsx"><rect x="492" y="12" width="120" height="58" rx="5"/><text class="diagram-kind" x="552" y="29" text-anchor="middle"><tspan x="552" dy="0">新增</tspan></text><text class="" x="552" y="47" text-anchor="middle"><tspan x="552" dy="0">详情与报告</tspan></text></a></svg></div><div class="diagram-compact"><svg class="diagram-svg" width="272" height="436" viewBox="0 0 272 436" role="group" aria-labelledby="walkthrough-diagram-0-compact-title walkthrough-diagram-0-compact-description"><title id="walkthrough-diagram-0-compact-title">质量结果的数据路径</title><desc id="walkthrough-diagram-0-compact-description">创建开关 → 原沙箱与分析器; 原沙箱与分析器 → 保存并安全投影; 保存并安全投影 → 详情与报告</desc><defs><marker id="walkthrough-diagram-0-compact-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs><path class="diagram-edge" d="M 136 88 C 136 106, 136 106, 136 121" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 200 C 136 218, 136 218, 136 233" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 312 C 136 330, 136 330, 136 345" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><a class="diagram-node modified" href="#walkthrough-file-0-0" aria-label="创建开关 · api/models.py"><rect x="80" y="12" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="29" text-anchor="middle"><tspan x="136" dy="0">修改</tspan></text><text class="" x="136" y="47" text-anchor="middle"><tspan x="136" dy="0">创建开关</tspan></text></a><a class="diagram-node modified" href="#walkthrough-file-0-1" aria-label="原沙箱与分析器 · src/tasks/evaluation.py"><rect x="80" y="124" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="141" text-anchor="middle"><tspan x="136" dy="0">修改</tspan></text><text class="" x="136" y="159" text-anchor="middle"><tspan x="136" dy="0">原沙箱与分析</tspan><tspan x="136" dy="18">器</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-1-0" aria-label="保存并安全投影 · api/services/evaluation_quality.py"><rect x="80" y="236" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="253" text-anchor="middle"><tspan x="136" dy="0">新增</tspan></text><text class="" x="136" y="271" text-anchor="middle"><tspan x="136" dy="0">保存并安全投</tspan><tspan x="136" dy="18">影</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-1-1" aria-label="详情与报告 · frontend/src/evaluations/QualityAnalysis.tsx"><rect x="80" y="348" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="365" text-anchor="middle"><tspan x="136" dy="0">新增</tspan></text><text class="" x="136" y="383" text-anchor="middle"><tspan x="136" dy="0">详情与报告</tspan></text></a></svg></div><p class="diagram-hint">点击带链接的节点查看相关代码。</p></figure><article><header><span class="number">01</span><h2>创建选项贯通执行</h2></header><div class="comparison"><section><h3>原来</h3><p>Web worker 固定关闭质量分析。</p></section><section class="after"><h3>现在</h3><p>默认关闭的开关从表单到数据库和实际分析器，使用原部署沙箱。</p></section></div><p class="reason"><strong>原因</strong> 用户可明确选择分析开销；不增加模型调用或宿主执行权限。</p><details><summary>查看文件和关键代码 <span class="count">2</span></summary><div class="file" id="walkthrough-file-0-0"><div class="file-heading"><span class="tag">修改</span><code>api/models.py</code></div><pre><code>enable_quality_analysis: bool = Field(False, ...)</code></pre></div><div class="file" id="walkthrough-file-0-1"><div class="file-heading"><span class="tag">修改</span><code>src/tasks/evaluation.py</code></div><pre><code>execution_config(ctx.llm_config, list(strategy_configs), ctx.enable_quality_analysis)</code></pre></div></details></article><article><header><span class="number">02</span><h2>持久化结果与安全展示</h2></header><div class="comparison"><section><h3>原来</h3><p>Web 报告只按轮次数重建空轨迹。</p></section><section class="after"><h3>现在</h3><p>恢复已保存质量指标及逐轮数据；详情、Markdown/HTML 共用可用性投影与演化判定。</p></section></div><p class="reason"><strong>原因</strong> 重新打开和下载无需重新分析，数据不足时不伪造指标。</p><details><summary>查看文件和关键代码 <span class="count">2</span></summary><div class="file" id="walkthrough-file-1-0"><div class="file-heading"><span class="tag">新增</span><code>api/services/evaluation_quality.py</code></div><pre><code>saved_quality(row) → quality_summary(result)；should_include_evolution_analysis(result)</code></pre></div><div class="file" id="walkthrough-file-1-1"><div class="file-heading"><span class="tag">新增</span><code>frontend/src/evaluations/QualityAnalysis.tsx</code></div><pre><code>最终各维度与逐轮分数；disabled / partial / failed / insufficient_rounds</code></pre></div></details></article><article><header><span class="number">03</span><h2>恢复、复用与失败路径</h2></header><div class="comparison"><section><h3>原来</h3><p>Web 指纹未区分质量开关；缺少 Black 或 Flake8 失败时可能产生虚假高分。</p></section><section class="after"><h3>现在</h3><p>开关进入 Web 指纹与恢复校验；工具错误保持未知。</p></section></div><p class="reason"><strong>原因</strong> 避免复用缺少质量数据的结果，并保持分数可信。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-2-0"><div class="file-heading"><span class="tag">修改</span><code>api/services/evaluation_reuse.py</code></div><pre><code>**({&quot;enable_quality_analysis&quot;: True} if enable_quality_analysis else {})</code></pre></div><div class="file" id="walkthrough-file-2-1"><div class="file-heading"><span class="tag">修改</span><code>src/code_quality/style_analyzer.py</code></div><pre><code>Black 缺失、超时或内部错误 → style_score=None</code></pre></div><div class="file" id="walkthrough-file-2-2"><div class="file-heading"><span class="tag">修改</span><code>src/code_quality/readability_analyzer.py</code></div><pre><code>Flake8 非正常返回码 → issue count=None</code></pre></div></details></article><footer><h2>实际验证</h2><div class="check"><span class="status passed">通过</span><div><strong>后端相关回归</strong><p>257 passed；创建/迁移、worker、复用、恢复、结果读取与质量分析器</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>共享逻辑回归</strong><p>161 passed；演化、Markdown/HTML、质量分析器、结果 API 与产物发布</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>前端测试 npm test</strong><p>389 passed，0 failed</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>前端构建 npm run build</strong><p>TypeScript 与 Vite build 成功；已有 bundle 大小提示</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>前端 npm run lint</strong><p>ESLint 无错误</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>前端变更文件 prettier --check</strong><p>全部变更 TS/TSX/MJS 格式通过</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>mypy src/ --ignore-missing-imports</strong><p>104 source files，无错误</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>ruff check . 与 black --check .</strong><p>Ruff 无错误；408 files would be left unchanged</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>离线 Chrome 页面验收</strong><p>默认关闭、真实请求 true、五种状态、重开与中英文切换；无 pageerror</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>OpenSpec strict 与 git diff --check</strong><p>7 项需求、15 个场景，规格及空白检查通过</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>独立代码审查</strong><p>tweak 当前配置 review_mode=off；已完成实现者差异核对与规格验证。</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>真实供应商/部署 Docker/在线 PostgreSQL</strong><p>按 Issue 边界使用 mock LLM/沙箱与 SQLite；PostgreSQL 迁移已检查生成 SQL。Web 仍沿用单轮默认，真实多轮以两轮固定轨迹验收。</p></div></div></footer></main><template id="walkthrough-data">eyJzdW1tYXJ5IjoiV2ViIOaZrumAmuivhOS8sOWPr+mAiei0qOmHj+WIhuaekO+8jOacgOe7iOS4jumAkOi9ruaMh+agh+S/neWtmOWQjuWPr+WcqOivpuaDheWSjOaKpeWRiumHjeaWsOivu+WPluOAgiIsInNjb3BlIjoi5Z+657q/IDY2NmFmOWYyNjE3NmE0MDU2NjAxNGRjYmFkY2Q3MDQwOGE0ODM3NzfvvJvku4XmnKwgd29ya3RyZWUg55qEICM1MzAg5pS55Yqo44CCMzQg5Liq5Lia5YqhL+a1i+ivlS/nlKjmiLfmlofmoaPmlofku7bvvIzlj6blkKsgQ29tZXQg6KeE5qC844CB5oql5ZGK5LiO5rWP6KeI5Zmo6K+B5o2u44CCIiwiY2hhbmdlcyI6W3sidGl0bGUiOiLliJvlu7rpgInpobnotK/pgJrmiafooYwiLCJiZWZvcmUiOiJXZWIgd29ya2VyIOWbuuWumuWFs+mXrei0qOmHj+WIhuaekOOAgiIsImFmdGVyIjoi6buY6K6k5YWz6Zet55qE5byA5YWz5LuO6KGo5Y2V5Yiw5pWw5o2u5bqT5ZKM5a6e6ZmF5YiG5p6Q5Zmo77yM5L2/55So5Y6f6YOo572y5rKZ566x44CCIiwicmVhc29uIjoi55So5oi35Y+v5piO56Gu6YCJ5oup5YiG5p6Q5byA6ZSA77yb5LiN5aKe5Yqg5qih5Z6L6LCD55So5oiW5a6/5Li75omn6KGM5p2D6ZmQ44CCIiwiZmlsZXMiOlt7InBhdGgiOiJhcGkvbW9kZWxzLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6ImVuYWJsZV9xdWFsaXR5X2FuYWx5c2lzOiBib29sID0gRmllbGQoRmFsc2UsIC4uLikifSx7InBhdGgiOiJzcmMvdGFza3MvZXZhbHVhdGlvbi5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiJleGVjdXRpb25fY29uZmlnKGN0eC5sbG1fY29uZmlnLCBsaXN0KHN0cmF0ZWd5X2NvbmZpZ3MpLCBjdHguZW5hYmxlX3F1YWxpdHlfYW5hbHlzaXMpIn1dfSx7InRpdGxlIjoi5oyB5LmF5YyW57uT5p6c5LiO5a6J5YWo5bGV56S6IiwiYmVmb3JlIjoiV2ViIOaKpeWRiuWPquaMiei9ruasoeaVsOmHjeW7uuepuui9qOi/ueOAgiIsImFmdGVyIjoi5oGi5aSN5bey5L+d5a2Y6LSo6YeP5oyH5qCH5Y+K6YCQ6L2u5pWw5o2u77yb6K+m5oOF44CBTWFya2Rvd24vSFRNTCDlhbHnlKjlj6/nlKjmgKfmipXlvbHkuI7mvJTljJbliKTlrprjgIIiLCJyZWFzb24iOiLph43mlrDmiZPlvIDlkozkuIvovb3ml6DpnIDph43mlrDliIbmnpDvvIzmlbDmja7kuI3otrPml7bkuI3kvKrpgKDmjIfmoIfjgIIiLCJmaWxlcyI6W3sicGF0aCI6ImFwaS9zZXJ2aWNlcy9ldmFsdWF0aW9uX3F1YWxpdHkucHkiLCJraW5kIjoiYWRkZWQiLCJjb2RlIjoic2F2ZWRfcXVhbGl0eShyb3cpIOKGkiBxdWFsaXR5X3N1bW1hcnkocmVzdWx0Ke+8m3Nob3VsZF9pbmNsdWRlX2V2b2x1dGlvbl9hbmFseXNpcyhyZXN1bHQpIn0seyJwYXRoIjoiZnJvbnRlbmQvc3JjL2V2YWx1YXRpb25zL1F1YWxpdHlBbmFseXNpcy50c3giLCJraW5kIjoiYWRkZWQiLCJjb2RlIjoi5pyA57uI5ZCE57u05bqm5LiO6YCQ6L2u5YiG5pWw77ybZGlzYWJsZWQgLyBwYXJ0aWFsIC8gZmFpbGVkIC8gaW5zdWZmaWNpZW50X3JvdW5kcyJ9XX0seyJ0aXRsZSI6IuaBouWkjeOAgeWkjeeUqOS4juWksei0pei3r+W+hCIsImJlZm9yZSI6IldlYiDmjIfnurnmnKrljLrliIbotKjph4/lvIDlhbPvvJvnvLrlsJEgQmxhY2sg5oiWIEZsYWtlOCDlpLHotKXml7blj6/og73kuqfnlJ/omZrlgYfpq5jliIbjgIIiLCJhZnRlciI6IuW8gOWFs+i/m+WFpSBXZWIg5oyH57q55LiO5oGi5aSN5qCh6aqM77yb5bel5YW36ZSZ6K+v5L+d5oyB5pyq55+l44CCIiwicmVhc29uIjoi6YG/5YWN5aSN55So57y65bCR6LSo6YeP5pWw5o2u55qE57uT5p6c77yM5bm25L+d5oyB5YiG5pWw5Y+v5L+h44CCIiwiZmlsZXMiOlt7InBhdGgiOiJhcGkvc2VydmljZXMvZXZhbHVhdGlvbl9yZXVzZS5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiIqKih7XCJlbmFibGVfcXVhbGl0eV9hbmFseXNpc1wiOiBUcnVlfSBpZiBlbmFibGVfcXVhbGl0eV9hbmFseXNpcyBlbHNlIHt9KSJ9LHsicGF0aCI6InNyYy9jb2RlX3F1YWxpdHkvc3R5bGVfYW5hbHl6ZXIucHkiLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoiQmxhY2sg57y65aSx44CB6LaF5pe25oiW5YaF6YOo6ZSZ6K+vIOKGkiBzdHlsZV9zY29yZT1Ob25lIn0seyJwYXRoIjoic3JjL2NvZGVfcXVhbGl0eS9yZWFkYWJpbGl0eV9hbmFseXplci5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiJGbGFrZTgg6Z2e5q2j5bi46L+U5Zue56CBIOKGkiBpc3N1ZSBjb3VudD1Ob25lIn1dfV0sInZlcmlmaWNhdGlvbiI6W3sibGFiZWwiOiLlkI7nq6/nm7jlhbPlm57lvZIiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiIyNTcgcGFzc2Vk77yb5Yib5bu6L+i/geenu+OAgXdvcmtlcuOAgeWkjeeUqOOAgeaBouWkjeOAgee7k+aenOivu+WPluS4jui0qOmHj+WIhuaekOWZqCJ9LHsibGFiZWwiOiLlhbHkuqvpgLvovpHlm57lvZIiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiIxNjEgcGFzc2Vk77yb5ryU5YyW44CBTWFya2Rvd24vSFRNTOOAgei0qOmHj+WIhuaekOWZqOOAgee7k+aenCBBUEkg5LiO5Lqn54mp5Y+R5biDIn0seyJsYWJlbCI6IuWJjeerr+a1i+ivlSBucG0gdGVzdCIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6IjM4OSBwYXNzZWTvvIwwIGZhaWxlZCJ9LHsibGFiZWwiOiLliY3nq6/mnoTlu7ogbnBtIHJ1biBidWlsZCIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6IlR5cGVTY3JpcHQg5LiOIFZpdGUgYnVpbGQg5oiQ5Yqf77yb5bey5pyJIGJ1bmRsZSDlpKflsI/mj5DnpLoifSx7ImxhYmVsIjoi5YmN56uvIG5wbSBydW4gbGludCIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6IkVTTGludCDml6DplJnor68ifSx7ImxhYmVsIjoi5YmN56uv5Y+Y5pu05paH5Lu2IHByZXR0aWVyIC0tY2hlY2siLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiLlhajpg6jlj5jmm7QgVFMvVFNYL01KUyDmoLzlvI/pgJrov4cifSx7ImxhYmVsIjoibXlweSBzcmMvIC0taWdub3JlLW1pc3NpbmctaW1wb3J0cyIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6IjEwNCBzb3VyY2UgZmlsZXPvvIzml6DplJnor68ifSx7ImxhYmVsIjoicnVmZiBjaGVjayAuIOS4jiBibGFjayAtLWNoZWNrIC4iLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiJSdWZmIOaXoOmUmeivr++8mzQwOCBmaWxlcyB3b3VsZCBiZSBsZWZ0IHVuY2hhbmdlZCJ9LHsibGFiZWwiOiLnprvnur8gQ2hyb21lIOmhtemdoumqjOaUtiIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6Ium7mOiupOWFs+mXreOAgeecn+Wunuivt+axgiB0cnVl44CB5LqU56eN54q25oCB44CB6YeN5byA5LiO5Lit6Iux5paH5YiH5o2i77yb5pegIHBhZ2VlcnJvciJ9LHsibGFiZWwiOiJPcGVuU3BlYyBzdHJpY3Qg5LiOIGdpdCBkaWZmIC0tY2hlY2siLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiI3IOmhuemcgOaxguOAgTE1IOS4quWcuuaZr++8jOinhOagvOWPiuepuueZveajgOafpemAmui/hyJ9LHsibGFiZWwiOiLni6znq4vku6PnoIHlrqHmn6UiLCJzdGF0dXMiOiJub3QtcnVuIiwiZGV0YWlsIjoidHdlYWsg5b2T5YmN6YWN572uIHJldmlld19tb2RlPW9mZu+8m+W3suWujOaIkOWunueOsOiAheW3ruW8guaguOWvueS4juinhOagvOmqjOivgeOAgiJ9LHsibGFiZWwiOiLnnJ/lrp7kvpvlupTllYYv6YOo572yIERvY2tlci/lnKjnur8gUG9zdGdyZVNRTCIsInN0YXR1cyI6Im5vdC1ydW4iLCJkZXRhaWwiOiLmjIkgSXNzdWUg6L6555WM5L2/55SoIG1vY2sgTExNL+aymeeuseS4jiBTUUxpdGXvvJtQb3N0Z3JlU1FMIOi/geenu+W3suajgOafpeeUn+aIkCBTUUzjgIJXZWIg5LuN5rK/55So5Y2V6L2u6buY6K6k77yM55yf5a6e5aSa6L2u5Lul5Lik6L2u5Zu65a6a6L2o6L+56aqM5pS244CCIn1dLCJkaWFncmFtcyI6W3sidHlwZSI6ImZsb3ciLCJ0aXRsZSI6Iui0qOmHj+e7k+aenOeahOaVsOaNrui3r+W+hCIsIm5vZGVzIjpbeyJpZCI6InJlcXVlc3QiLCJsYWJlbCI6IuWIm+W7uuW8gOWFsyIsImZpbGUiOiJhcGkvbW9kZWxzLnB5Iiwia2luZCI6Im1vZGlmaWVkIn0seyJpZCI6IndvcmtlciIsImxhYmVsIjoi5Y6f5rKZ566x5LiO5YiG5p6Q5ZmoIiwiZmlsZSI6InNyYy90YXNrcy9ldmFsdWF0aW9uLnB5Iiwia2luZCI6Im1vZGlmaWVkIn0seyJpZCI6InN0b3JlZCIsImxhYmVsIjoi5L+d5a2Y5bm25a6J5YWo5oqV5b2xIiwiZmlsZSI6ImFwaS9zZXJ2aWNlcy9ldmFsdWF0aW9uX3F1YWxpdHkucHkiLCJraW5kIjoiYWRkZWQifSx7ImlkIjoiZGlzcGxheSIsImxhYmVsIjoi6K+m5oOF5LiO5oql5ZGKIiwiZmlsZSI6ImZyb250ZW5kL3NyYy9ldmFsdWF0aW9ucy9RdWFsaXR5QW5hbHlzaXMudHN4Iiwia2luZCI6ImFkZGVkIn1dLCJlZGdlcyI6W3siZnJvbSI6InJlcXVlc3QiLCJ0byI6IndvcmtlciJ9LHsiZnJvbSI6IndvcmtlciIsInRvIjoic3RvcmVkIn0seyJmcm9tIjoic3RvcmVkIiwidG8iOiJkaXNwbGF5In1dfV19</template></body></html>

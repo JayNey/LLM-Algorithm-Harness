@@ -1,0 +1,24 @@
+{
+  "layer": "offline browser fixture; not backend E2E",
+  "assertions": [
+    "default off",
+    "real form request carries opt-in",
+    "final and round metrics",
+    "five availability states",
+    "reopen preserves fixture projection"
+  ],
+  "requests": [
+    {
+      "api_key_id": "key-a",
+      "model": "model-a",
+      "problem_ids": [
+        "p1"
+      ],
+      "strategy_names": [
+        "vanilla"
+      ],
+      "enable_quality_analysis": true
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "comet.classic.archive-manifest.v2",
+  "execution": {
+    "workflow": {
+      "id": "comet-classic-tweak",
+      "version": "2",
+      "hash": "518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65"
+    },
+    "runId": "web-quality-evolution-analysis",
+    "actionId": "web-quality-evolution-analysis:9",
+    "attempt": 1,
+    "inputHash": "46bc4607e41d22826c6a1be9aeab5c2e671198c464d65045a2b4fde32cefc4b7",
+    "claimToken": "portable-204ea6221d83bddb236c163b4f4771132d566d5880d8031089968838b99333f5"
+  },
+  "activeRef": "openspec/changes/web-quality-evolution-analysis",
+  "archiveRef": "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis",
+  "stateRef": "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/comet-state.yaml",
+  "paths": [
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/.comet/archive-requirements.json",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/.openspec.yaml",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/design.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/evidence/create.png",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/evidence/report.json",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/evidence/results.png",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/proposal.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/rulings.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/specs/api/evaluation-execution/spec.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/specs/api/evaluation-results/spec.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/specs/frontend/result-reports/spec.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/tasks.md",
+    "openspec/changes/archive/2026-11-29-web-quality-evolution-analysis/walkthrough.html",
+    "openspec/specs/api/evaluation-execution/spec.md",
+    "openspec/specs/api/evaluation-results/spec.md",
+    "openspec/specs/frontend/result-reports/spec.md"
+  ],
+  "sourcePaths": [
+    "openspec/changes/web-quality-evolution-analysis/.comet/archive-requirements.json",
+    "openspec/changes/web-quality-evolution-analysis/.openspec.yaml",
+    "openspec/changes/web-quality-evolution-analysis/design.md",
+    "openspec/changes/web-quality-evolution-analysis/evidence/create.png",
+    "openspec/changes/web-quality-evolution-analysis/evidence/report.json",
+    "openspec/changes/web-quality-evolution-analysis/evidence/results.png",
+    "openspec/changes/web-quality-evolution-analysis/proposal.md",
+    "openspec/changes/web-quality-evolution-analysis/rulings.md",
+    "openspec/changes/web-quality-evolution-analysis/specs/api/evaluation-execution/spec.md",
+    "openspec/changes/web-quality-evolution-analysis/specs/api/evaluation-results/spec.md",
+    "openspec/changes/web-quality-evolution-analysis/specs/frontend/result-reports/spec.md",
+    "openspec/changes/web-quality-evolution-analysis/tasks.md",
+    "openspec/changes/web-quality-evolution-analysis/walkthrough.html"
+  ]
+}

@@ -585,3 +585,27 @@ class TestEvaluationModelPersistence:
                 api_key_id="key-123",
                 model="",
             )
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_async_create_persists_quality_option(tmp_path, enabled):
+    from api.services.evaluation_service import EvaluationService
+
+    service = EvaluationService(f"sqlite:///{tmp_path / 'quality.sqlite3'}")
+    request = EvaluationCreateRequest(
+        api_key_id="key-123",
+        model="test-model",
+        problem_ids=["p1"],
+        strategy_names=["vanilla"],
+        enable_quality_analysis=enabled,
+    )
+    with patch("src.task_manager.celery_app.send_task", return_value=Mock(id="quality-task")):
+        response = service.create_evaluation_async(request, "owner")
+    assert response.enable_quality_analysis is enabled
+    assert (
+        service.get_evaluation_async(response.evaluation_id, "owner").enable_quality_analysis
+        is enabled
+    )
+    with service._session() as db:
+        assert db.get(Evaluation, response.evaluation_id).enable_quality_analysis is enabled
+    service.close()

@@ -2,6 +2,8 @@
 Tests for Style Consistency Analyzer
 """
 
+import shutil
+
 import pytest
 
 from src.code_quality.style_analyzer import StyleConsistencyAnalyzer
@@ -26,7 +28,7 @@ def calculate_sum(numbers):
 """
         result = analyzer.analyze(code)
         assert result is not None
-        assert result.black_compliant is not None
+        assert (result.black_compliant is not None) == (shutil.which("black") is not None)
         assert result.style_violations >= 0
 
     def test_analyze_poorly_formatted_code(self, analyzer):
@@ -139,3 +141,14 @@ def another_function(data):
         result = analyzer.analyze(code)
         # Well-formatted code should have minimal or no violations
         assert result.style_violations >= 0
+
+
+@pytest.mark.parametrize("error", [FileNotFoundError(), TimeoutError("timed out")])
+def test_unavailable_black_does_not_fabricate_score(monkeypatch, error):
+    def unavailable(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr("src.code_quality.style_analyzer.subprocess.run", unavailable)
+    result = StyleConsistencyAnalyzer().analyze("x=1")
+    assert result.black_compliant is None
+    assert result.style_score is None

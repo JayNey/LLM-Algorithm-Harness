@@ -80,6 +80,8 @@ class StyleConsistencyAnalyzer:
                 env=utf8_subprocess_env(),
             )
 
+            if result.returncode not in (0, 1):
+                raise RuntimeError("Black could not analyze this code")
             is_compliant = result.returncode == 0
             violations = []
 
@@ -93,10 +95,10 @@ class StyleConsistencyAnalyzer:
 
         except FileNotFoundError:
             logger.debug("black_not_installed")
-            return True, []  # Assume compliant if black not available
+            raise RuntimeError("Black is not installed; style analysis unavailable") from None
         except Exception as e:
             logger.debug("black_check_failed", error=str(e))
-            return True, []
+            raise RuntimeError("Black check failed; style analysis unavailable") from None
         finally:
             if temp_path:
                 Path(temp_path).unlink(missing_ok=True)

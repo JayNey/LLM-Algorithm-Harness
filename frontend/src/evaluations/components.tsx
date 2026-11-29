@@ -11,6 +11,7 @@ import {
 } from './presentation.ts'
 import { Alert, Button } from 'antd'
 import { Link } from 'react-router-dom'
+import { QualityAnalysis } from './QualityAnalysis.tsx'
 
 export function EvaluationFeedback({
   message,
@@ -69,6 +70,18 @@ export function EvaluationFacts({ evaluation }: { evaluation: Evaluation }) {
           <dt>{t('策略')}</dt>
           <dd>{evaluation.strategy_names.join('、') || t('未知')}</dd>
         </div>
+        {evaluation.enable_quality_analysis !== undefined && (
+          <div>
+            <dt>{t('代码质量与演化分析')}</dt>
+            <dd>
+              {t(
+                evaluation.enable_quality_analysis
+                  ? '已开启质量分析'
+                  : '未开启质量分析',
+              )}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>{t('题目数')}</dt>
           <dd>{evaluation.problem_count}</dd>
@@ -234,6 +247,7 @@ export function ResultTables({ result }: { result: ResultDetail }) {
                   t('策略'),
                   t('单元状态'),
                   t('迭代次数'),
+                  t('代码质量与演化分析'),
                   'Token',
                   t('执行耗时'),
                   t('结果来源'),
@@ -262,6 +276,9 @@ export function ResultTables({ result }: { result: ResultDetail }) {
                     )}
                   </td>
                   <td>{metricLabel(row.iterations)}</td>
+                  <td>
+                    <QualityAnalysis analysis={row.quality_analysis} />
+                  </td>
                   <td>{metricLabel(row.tokens)}</td>
                   <td>{metricLabel(row.execution_time, t('秒'))}</td>
                   <td>

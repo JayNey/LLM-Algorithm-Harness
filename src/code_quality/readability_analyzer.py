@@ -115,6 +115,8 @@ class ReadabilityAnalyzer:
                 env=utf8_subprocess_env(),
             )
 
+            if result.returncode not in (0, 1):
+                return None
             issue_count = len([line for line in result.stdout.splitlines() if line.strip()])
             return issue_count
 

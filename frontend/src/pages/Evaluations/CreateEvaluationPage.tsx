@@ -671,6 +671,21 @@ export default function CreateEvaluationPage() {
           </div>
           <div className="panel evaluation-panel">
             <Checkbox
+              checked={!!draft.enable_quality_analysis}
+              onChange={(event) =>
+                setDraft({ enable_quality_analysis: event.target.checked })
+              }
+            >
+              {t('代码质量与演化分析')}
+            </Checkbox>
+            <p>
+              {t(
+                '默认关闭；开启会增加 CPU、执行耗时和沙箱采样开销，不增加模型调用。',
+              )}
+            </p>
+          </div>
+          <div className="panel evaluation-panel">
+            <Checkbox
               checked={!!draft.reuse_history}
               onChange={(event) =>
                 setDraft({ reuse_history: event.target.checked })
