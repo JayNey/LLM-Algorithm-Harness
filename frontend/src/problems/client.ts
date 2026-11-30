@@ -18,6 +18,8 @@ import type {
   LeetCodeBatchItem,
   LeetCodeBatchResult,
   LeetCodeCandidate,
+  LiveCodeBenchPreview,
+  LiveCodeBenchSource,
   PersonalProblemDetail,
   ProblemClient,
   ProblemHistoryItem,
@@ -102,6 +104,9 @@ function personalProblem(value: unknown): PersonalProblemDetail {
   const data = record(value, 'personal-problem')
   const source = data.source_url
   return {
+    ...(data.livecodebench == null
+      ? {}
+      : { livecodebench: readLiveCodeBenchSource(data.livecodebench) }),
     description: text(data.description, 'personal-problem.description'),
     source_url:
       typeof source === 'string' &&
@@ -115,6 +120,121 @@ function personalProblem(value: unknown): PersonalProblemDetail {
       'personal-problem.needs_manual_completion',
     ),
   }
+}
+
+function readLiveCodeBenchFilters(
+  value: unknown,
+): LiveCodeBenchSource['filters'] {
+  const row = record(value, 'livecodebench.filters')
+  const nullableText = (key: string) =>
+    row[key] === null ? null : text(row[key], `livecodebench.filters.${key}`)
+  return {
+    start_date: nullableText('start_date'),
+    end_date: nullableText('end_date'),
+    difficulty: nullableText('difficulty'),
+    limit: nullableNumber(row.limit, 'livecodebench.filters.limit'),
+  }
+}
+
+function readLiveCodeBenchSource(value: unknown): LiveCodeBenchSource {
+  const row = record(value, 'livecodebench')
+  return {
+    source_version:
+      row.source_version === null
+        ? null
+        : text(row.source_version, 'livecodebench.source_version'),
+    content_sha256:
+      row.content_sha256 === null
+        ? null
+        : text(row.content_sha256, 'livecodebench.content_sha256'),
+    filters: readLiveCodeBenchFilters(row.filters),
+    input_output_mode: text(
+      row.input_output_mode,
+      'livecodebench.input_output_mode',
+    ),
+    entry_point: text(row.entry_point, 'livecodebench.entry_point', true),
+    public_test_count: count(
+      row.public_test_count,
+      'livecodebench.public_test_count',
+    ),
+    hidden_test_count: count(
+      row.hidden_test_count,
+      'livecodebench.hidden_test_count',
+    ),
+    manual_completion_notes: array(
+      row.manual_completion_notes,
+      text,
+      'livecodebench.manual_completion_notes',
+    ),
+  }
+}
+
+function readLiveCodeBenchPreview(value: unknown): LiveCodeBenchPreview {
+  const row = record(value, 'livecodebench-preview')
+  const preview = {
+    file_id:
+      row.file_id === null
+        ? null
+        : text(row.file_id, 'livecodebench-preview.file_id'),
+    source_version: text(
+      row.source_version,
+      'livecodebench-preview.source_version',
+    ),
+    content_sha256: text(
+      row.content_sha256,
+      'livecodebench-preview.content_sha256',
+    ),
+    filters: readLiveCodeBenchFilters(row.filters),
+    total: count(row.total, 'livecodebench-preview.total'),
+    selected: count(row.selected, 'livecodebench-preview.selected'),
+    invalid: count(row.invalid, 'livecodebench-preview.invalid'),
+    errors_truncated: boolean(
+      row.errors_truncated,
+      'livecodebench-preview.errors_truncated',
+    ),
+    errors: array(
+      row.errors,
+      (value, path) => {
+        const error = record(value, path)
+        return {
+          index: count(error.index, path + '.index'),
+          type: text(error.type, path + '.type'),
+        }
+      },
+      'livecodebench-preview.errors',
+    ),
+    problems: array(
+      row.problems,
+      (value, path) => {
+        const p = record(value, path)
+        return {
+          problem_id: text(p.problem_id, path + '.problem_id'),
+          title: text(p.title, path + '.title', true),
+          difficulty: text(p.difficulty, path + '.difficulty'),
+          input_output_mode: text(
+            p.input_output_mode,
+            path + '.input_output_mode',
+          ),
+          needs_manual_completion: boolean(
+            p.needs_manual_completion,
+            path + '.needs_manual_completion',
+          ),
+          manual_completion_notes: array(
+            p.manual_completion_notes,
+            text,
+            path + '.manual_completion_notes',
+          ),
+        }
+      },
+      'livecodebench-preview.problems',
+    ),
+  }
+  if (
+    preview.selected !== preview.problems.length ||
+    (preview.selected === 0) !== (preview.file_id === null)
+  )
+    protocol('livecodebench-preview.selected')
+  return preview
 }
 
 function optionsMeta(value: unknown): EvaluationOptionsMeta {
@@ -712,6 +832,20 @@ export function createProblemClient(http: AxiosInstance): ProblemClient {
         leetCodeCandidate,
         'leetcode-preview',
       ),
+    previewLiveCodeBench: async (file, filters) => {
+      const form = new FormData()
+      form.append('file', file)
+      for (const [key, value] of Object.entries(filters)) {
+        if (value !== undefined) form.append(key, String(value))
+      }
+      return readLiveCodeBenchPreview(
+        await http.post<unknown, unknown>(
+          '/problems/import/livecodebench/preview',
+          form,
+          { timeout: 120_000 },
+        ),
+      )
+    },
     startLeetCodeBatch: async (slugs) =>
       importStarted(
         await http.post<unknown, unknown>(

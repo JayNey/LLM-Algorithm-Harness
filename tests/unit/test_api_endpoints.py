@@ -24,6 +24,7 @@ from api.db.engine import get_db
 from api.files.codeforces import CodeforcesCandidate, CodeforcesPreviewRequest
 from api.files.config import FileSettings
 from api.files.leetcode import LeetCodeCandidate, LeetCodePreviewRequest
+from api.files.livecodebench import LiveCodeBenchOptions
 from api.files.service import FileService
 from api.files.templates import TEMPLATES, template
 from api.main import create_app
@@ -111,6 +112,7 @@ PERSONAL_PROBLEM_DETAIL = dict(
     description="Return the indices of the two numbers.",
     source_url=LEETCODE_URL,
     needs_manual_completion=False,
+    livecodebench=None,
 )
 EXPERIMENT_BODY = dict(
     dataset_path="dataset.json",
@@ -905,6 +907,13 @@ CASES += [
         result=SimpleNamespace(id="task-1"),
         expected={"job_id": "job-1", "task_id": "task-1", "status": "pending"},
         status=202,
+    ),
+    case(
+        "POST",
+        "/problems/import/livecodebench/preview",
+        "files.preview_livecodebench",
+        (ANY, "fixture.json", "application/json", OWNER, LiveCodeBenchOptions()),
+        multipart=True,
     ),
     case(
         "POST",

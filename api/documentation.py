@@ -584,6 +584,38 @@ OPERATIONS: dict[str, tuple[str, Any]] = {
         "无效链接返回 400，题目不存在或受限返回 404，超时返回 408，限流返回 429。",
         {"problem_id": "leetcode-1", "imported": True},
     ),
+    "preview_livecodebench": (
+        "上传原始 UTF-8 JSON 数组或 JSONL 缓存，按 release_v1–release_v6、真实起止日期、难度和正整数 limit 安全转换预览。"
+        "预览不修改题库，受 FILE_UPLOAD_MAX_BYTES、FILE_IMPORT_MAX_ITEMS 和用户配额限制；不抓取 URL，不解压或反序列化测试载荷。"
+        "返回来源版本、原始字节 SHA-256、筛选条件、坏记录索引与补全提示；零匹配时 file_id 为 null。"
+        "确认后将 file_id 通过 problems/import 的 append 模式导入，轮询 imports/{job_id}；临时预览遵守既有归属、TTL、容量及去重规则。",
+        {
+            "file_id": "file-demo",
+            "source_version": "release_v6",
+            "content_sha256": "0" * 64,
+            "filters": {
+                "start_date": "2024-01-01",
+                "end_date": None,
+                "difficulty": "easy",
+                "limit": 10,
+            },
+            "total": 1,
+            "selected": 1,
+            "invalid": 0,
+            "errors": [],
+            "errors_truncated": False,
+            "problems": [
+                {
+                    "problem_id": "livecodebench-demo",
+                    "title": "Example",
+                    "difficulty": "easy",
+                    "input_output_mode": "stdin_stdout",
+                    "needs_manual_completion": False,
+                    "manual_completion_notes": [],
+                }
+            ],
+        },
+    ),
     "preview_leetcode": (
         "预览 LeetCode 国际站公开题。至少提供标签或难度中的一项，最多提供 10 个标签。"
         "limit 默认 20，范围为 1–50。响应包含题号、标题、难度、标签和来源链接。确认批量导入后才写入题库。",
@@ -1556,7 +1588,7 @@ ADMIN_OPERATIONS = {
     "set_pricing_override",
 }
 AUTH_OPERATIONS = {"register", "login", "refresh"}
-UPLOAD_OPERATIONS = {"upload_file", "upload_problems", "upload_config"}
+UPLOAD_OPERATIONS = {"upload_file", "upload_problems", "upload_config", "preview_livecodebench"}
 DOWNLOADS = {
     "export_problem_version": {"application/json": VERSION_DATASET},
     "export_problem_version_report": {"application/json": VERSION_CHANGE_REPORT},
@@ -1950,6 +1982,13 @@ def _curl(path: str, method: str, operation: dict[str, Any], name: str) -> str:
             args += ["-F 'mode=append'", "-F 'validate=true'"]
         if name == "upload_config":
             args.append("-F 'config_type=harness'")
+        if name == "preview_livecodebench":
+            args += [
+                "-F 'release=release_v6'",
+                "-F 'start_date=2024-01-01'",
+                "-F 'difficulty=easy'",
+                "-F 'limit=10'",
+            ]
     if name in DOWNLOADS:
         args += ["--output", "download.bin"]
     return " \\\n  ".join(args)
@@ -2016,14 +2055,35 @@ def _document_operation(path: str, method: str, operation: dict[str, Any]) -> No
                 **(
                     {"config_type": "harness"}
                     if name == "upload_config"
-                    else {"mode": "append", "validate": True} if name == "upload_problems" else {}
+                    else (
+                        {"mode": "append", "validate": True}
+                        if name == "upload_problems"
+                        else (
+                            {
+                                "release": "release_v6",
+                                "start_date": "2024-01-01",
+                                "difficulty": "easy",
+                                "limit": 10,
+                            }
+                            if name == "preview_livecodebench"
+                            else {}
+                        )
+                    )
                 ),
             }
             properties = media["schema"]["properties"]
             allowed = (
                 {"file", "config_type"}
                 if name == "upload_config"
-                else {"file", "mode", "validate"} if name == "upload_problems" else {"file"}
+                else (
+                    {"file", "mode", "validate"}
+                    if name == "upload_problems"
+                    else (
+                        {"file", "release", "start_date", "end_date", "difficulty", "limit"}
+                        if name == "preview_livecodebench"
+                        else {"file"}
+                    )
+                )
             )
             media["schema"]["properties"] = {k: v for k, v in properties.items() if k in allowed}
         operation["requestBody"][

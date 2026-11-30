@@ -1,0 +1,41 @@
+{
+  "schema": "comet.classic.archive-manifest.v2",
+  "execution": {
+    "workflow": {
+      "id": "comet-classic-tweak",
+      "version": "2",
+      "hash": "518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65"
+    },
+    "runId": "web-livecodebench-import",
+    "actionId": "web-livecodebench-import:9",
+    "attempt": 1,
+    "inputHash": "ef81c3fa58176877ce65bf7dadc62d7b909bee0739a3cbe2b047f60bbb20ca2a",
+    "claimToken": "portable-b71f4e836119ccc9b1d785932a7a697349fdd2a1938f689e7f54b61c8dfee268"
+  },
+  "activeRef": "openspec/changes/web-livecodebench-import",
+  "archiveRef": "openspec/changes/archive/2026-11-30-web-livecodebench-import",
+  "stateRef": "openspec/changes/archive/2026-11-30-web-livecodebench-import/comet-state.yaml",
+  "paths": [
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/.comet/archive-requirements.json",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/.comet/checks.json",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/.comet/rulings.md",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/.openspec.yaml",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/design.md",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/proposal.md",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/specs/frontend/problems-management/spec.md",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/tasks.md",
+    "openspec/changes/archive/2026-11-30-web-livecodebench-import/walkthrough.html",
+    "openspec/specs/frontend/problems-management/spec.md"
+  ],
+  "sourcePaths": [
+    "openspec/changes/web-livecodebench-import/.comet/archive-requirements.json",
+    "openspec/changes/web-livecodebench-import/.comet/checks.json",
+    "openspec/changes/web-livecodebench-import/.comet/rulings.md",
+    "openspec/changes/web-livecodebench-import/.openspec.yaml",
+    "openspec/changes/web-livecodebench-import/design.md",
+    "openspec/changes/web-livecodebench-import/proposal.md",
+    "openspec/changes/web-livecodebench-import/specs/frontend/problems-management/spec.md",
+    "openspec/changes/web-livecodebench-import/tasks.md",
+    "openspec/changes/web-livecodebench-import/walkthrough.html"
+  ]
+}

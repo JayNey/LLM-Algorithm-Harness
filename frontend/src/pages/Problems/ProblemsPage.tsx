@@ -30,6 +30,7 @@ import type {
   ImportMode,
   ImportValidation,
   LeetCodeImportResult,
+  LiveCodeBenchFilters,
   PersonalProblemDetail,
   ProblemHistoryItem,
   ProblemListQuery,
@@ -50,6 +51,10 @@ import {
 } from '@/problems/validation.ts'
 import { useAuthStore } from '@/store/auth.ts'
 import { GovernancePanel } from './GovernancePanel.tsx'
+import {
+  LiveCodeBenchImport,
+  LiveCodeBenchFilterSummary,
+} from './LiveCodeBenchImport.tsx'
 import {
   CodeforcesBatchImport,
   type CodeforcesOutcome,
@@ -154,7 +159,7 @@ function ImportPanel({
   const [url, setUrl] = useState('')
   const [mode, setMode] = useState<ImportMode>('append')
   const [busy, setBusy] = useState<
-    'file' | 'leetcode' | 'batch' | 'codeforces' | null
+    'file' | 'leetcode' | 'batch' | 'livecodebench' | 'codeforces' | null
   >(null)
   const [error, setError] = useState<string | null>(null)
   const [leetcodeError, setLeetcodeError] = useState<string | null>(null)
@@ -274,14 +279,17 @@ function ImportPanel({
       | 'file'
       | 'leetcode'
       | { slugs: string[]; retryJobId?: string }
+      | { fileId: string }
       | { keys: string[]; retryJobId?: string },
   ) {
     const kind =
       typeof request === 'string'
         ? request
-        : 'keys' in request
-          ? 'codeforces'
-          : 'batch'
+        : 'fileId' in request
+          ? 'livecodebench'
+          : 'keys' in request
+            ? 'codeforces'
+            : 'batch'
     const selectedFile = file
     const selectedUrl = url.trim()
     const sameSession = () => useAuthStore.getState().session?.marker === owner
@@ -290,7 +298,9 @@ function ImportPanel({
       !sameSession() ||
       !canSubmitImport(
         typeof request !== 'string'
-          ? ('keys' in request ? request.keys : request.slugs).length > 0
+          ? 'fileId' in request
+            ? !!request.fileId
+            : ('keys' in request ? request.keys : request.slugs).length > 0
           : kind === 'file'
             ? selectedFile !== null
             : !!selectedUrl,
@@ -336,7 +346,13 @@ function ImportPanel({
     setProgress(null)
     let startedJob = false
     try {
-      if (typeof request !== 'string') {
+      if (typeof request !== 'string' && 'fileId' in request) {
+        const started = await client.startImport(request.fileId, 'append')
+        if (!sameSession()) return
+        rememberImportJob(storageKey, started.job_id)
+        startedJob = true
+        setJobId(started.job_id)
+      } else if (typeof request !== 'string') {
         const started =
           'keys' in request
             ? request.retryJobId
@@ -399,6 +415,35 @@ function ImportPanel({
     }
   }
 
+  async function previewLiveCodeBench(
+    file: File,
+    filters: LiveCodeBenchFilters,
+  ) {
+    const sameSession = () => useAuthStore.getState().session?.marker === owner
+    if (
+      !owner ||
+      !sameSession() ||
+      !canSubmitImport(
+        true,
+        busy !== null,
+        progress?.status ?? null,
+        submitLock.current ||
+          jobId !== null ||
+          readImportJob(storageKey) !== null,
+      )
+    )
+      throw new Error(t('请等待当前导入完成。'))
+    submitLock.current = true
+    setBusy('livecodebench')
+    try {
+      const result = await client.previewLiveCodeBench(file, filters)
+      if (!sameSession()) throw new Error(t('登录会话已变化，请重新预览。'))
+      return result
+    } finally {
+      submitLock.current = false
+      setBusy(null)
+    }
+  }
   return (
     <div className="panel evaluation-panel" aria-label={t('题目导入')}>
       <h3>{t('导入题目（个人题库）')}</h3>
@@ -544,6 +589,18 @@ function ImportPanel({
           </p>
         )}
       </form>
+      <LiveCodeBenchImport
+        blocked={
+          !canSubmitImport(
+            true,
+            busy !== null,
+            progress?.status ?? null,
+            jobId !== null,
+          )
+        }
+        onPreview={previewLiveCodeBench}
+        onConfirm={(fileId) => void submit({ fileId })}
+      />
       <LeetCodeBatchImport
         client={client}
         blocked={
@@ -632,7 +689,37 @@ function PersonalDetail({ problemId }: { problemId: string }) {
         </p>
       )}
       {detail.needs_manual_completion && (
-        <Alert type="info" title={t('公开样例或 Python 入口需人工补全。')} />
+        <Alert
+          type="info"
+          title={
+            detail.livecodebench
+              ? t('部分测试或入口需人工补全。')
+              : t('公开样例或 Python 入口需人工补全。')
+          }
+        />
+      )}
+      {detail.livecodebench && (
+        <section aria-label={t('LiveCodeBench 来源信息')}>
+          <h4>{t('LiveCodeBench 来源信息')}</h4>
+          <p>{detail.livecodebench.source_version}</p>
+          <p style={{ overflowWrap: 'anywhere' }}>
+            SHA-256: {detail.livecodebench.content_sha256}
+          </p>
+          <LiveCodeBenchFilterSummary filters={detail.livecodebench.filters} />
+          <p>
+            {detail.livecodebench.input_output_mode} ·{' '}
+            {detail.livecodebench.entry_point}
+          </p>
+          <p>
+            {t('公开测试 {{public}} 条 · 隐藏测试 {{hidden}} 条', {
+              public: detail.livecodebench.public_test_count,
+              hidden: detail.livecodebench.hidden_test_count,
+            })}
+          </p>
+          {detail.livecodebench.manual_completion_notes.map((note, index) => (
+            <p key={index}>{note}</p>
+          ))}
+        </section>
       )}
       <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
         {detail.description}

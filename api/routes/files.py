@@ -5,7 +5,7 @@ from typing import Any, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, UploadFile
@@ -20,10 +20,13 @@ from api.files.codeforces import (
 )
 from api.files.dependencies import file_service
 from api.files.leetcode import LeetCodeBatchRequest, LeetCodeCandidate, LeetCodePreviewRequest
+from api.files.livecodebench import LiveCodeBenchOptions, LiveCodeBenchSource
+from api.files.parsing import bad
 from api.files.service import FileService
 from api.files.templates import TEMPLATES, template
 from api.schemas import ApiResponse
 from api.services.artifact_service import EvaluationArtifactService
+from src.importers.livecodebench import LiveCodeBenchImporter
 from src.task_manager import TaskManager
 
 router = APIRouter(prefix="/api/v1", tags=["files"])
@@ -154,6 +157,65 @@ class PersonalProblemDetail(BaseModel):
     description: str
     source_url: str | None
     needs_manual_completion: bool
+    livecodebench: LiveCodeBenchSource | None = None
+
+
+@router.post(
+    "/problems/import/livecodebench/preview",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file"],
+                        "properties": {
+                            "file": {"type": "string", "format": "binary"},
+                            "release": {
+                                "type": "string",
+                                "enum": sorted(LiveCodeBenchImporter.SUPPORTED_RELEASES),
+                                "default": "release_v6",
+                            },
+                            "start_date": {"type": "string", "format": "date"},
+                            "end_date": {"type": "string", "format": "date"},
+                            "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
+                            "limit": {"type": "integer", "minimum": 1, "maximum": 100000},
+                        },
+                    }
+                }
+            },
+        },
+    },
+)
+async def preview_livecodebench(
+    form: FormData = Depends(upload_form),
+    principal: Principal = Depends(current_user),
+    service: FileService = Depends(file_service),
+) -> ApiResponse[dict[str, Any]]:
+    fields = [(key, value) for key, value in form.multi_items() if key != "file"]
+    if len({key for key, _ in fields}) != len(fields):
+        raise bad("Duplicate LiveCodeBench option")
+    try:
+        options = LiveCodeBenchOptions.model_validate(dict(fields))
+    except ValidationError as error:
+        raise bad(
+            "Invalid LiveCodeBench options",
+            [
+                {"field": ".".join(str(v) for v in e["loc"]), "type": e["type"]}
+                for e in error.errors(include_input=False, include_context=False)
+            ],
+        ) from None
+    file = uploaded(form)
+    result = await run_in_threadpool(
+        service.preview_livecodebench,
+        file.file,
+        file.filename,
+        file.content_type,
+        principal.user_id,
+        options,
+    )
+    return ApiResponse(success=True, data=result, message="LiveCodeBench preview")
 
 
 @router.post("/problems/import/leetcode/preview")
