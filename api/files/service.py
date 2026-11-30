@@ -25,6 +25,7 @@ from pydantic import ValidationError
 from api.auth.service import AuthService
 from api.files.config import FileSettings
 from api.files.leetcode import LeetCodeCandidate, LeetCodePreviewRequest
+from api.files.livecodebench import LiveCodeBenchOptions, convert_cache, source_summary
 from api.files.parsing import (
     bad,
     filename_suffix,
@@ -394,6 +395,33 @@ class FileService:
                 if index + 1 < total:
                     importer.sleep(importer.batch_delay_seconds)
 
+    def preview_livecodebench(
+        self,
+        source: BinaryIO,
+        filename: str | None,
+        content_type: str | None,
+        user_id: str,
+        options: LiveCodeBenchOptions,
+    ) -> dict[str, Any]:
+        problems, preview = convert_cache(
+            source,
+            filename,
+            content_type,
+            options,
+            self.settings.FILE_UPLOAD_MAX_BYTES,
+            self.settings.FILE_IMPORT_MAX_ITEMS,
+        )
+        if problems:
+            record = self._persist(
+                user_id,
+                json_bytes([p.model_dump(mode="json") for p in problems]),
+                ".json",
+                "livecodebench-preview.json",
+                "upload",
+            )
+            preview["file_id"] = record["id"]
+        return preview
+
     def personal_problem(self, problem_id: str, user_id: str) -> dict[str, Any]:
         for problem in self.store.dataset(user_id):
             if problem["problem_id"] != problem_id:
@@ -407,6 +435,7 @@ class FileService:
                     else None
                 ),
                 "needs_manual_completion": bool(problem.get("needs_manual_completion")),
+                "livecodebench": source_summary(problem),
             }
         raise HTTPException(404, "Personal problem not found")
 

@@ -1,4 +1,44 @@
 export default {
+  '日期 {{start}} 至 {{end}} · 难度 {{difficulty}} · 数量 {{limit}}':
+    'Dates {{start}} to {{end}} / Difficulty {{difficulty}} / Limit {{limit}}',
+  不限: 'Any',
+  'LiveCodeBench 原始缓存导入': 'Import raw LiveCodeBench cache',
+  '上传 JSON / JSONL 原始缓存，预览不会修改题库；确认后追加并跳过重复题目。':
+    'Upload a raw JSON / JSONL cache. Preview leaves your library unchanged; confirmation appends questions and skips duplicates.',
+  '选择 LiveCodeBench 缓存': 'Choose LiveCodeBench cache',
+  'LiveCodeBench 版本': 'LiveCodeBench release',
+  开始日期: 'Start date',
+  结束日期: 'End date',
+  数量上限: 'Limit',
+  'LiveCodeBench 开始日期': 'LiveCodeBench start date',
+  'LiveCodeBench 结束日期': 'LiveCodeBench end date',
+  'LiveCodeBench 难度': 'LiveCodeBench difficulty',
+  'LiveCodeBench 数量上限': 'LiveCodeBench limit',
+  '预览 LiveCodeBench': 'Preview LiveCodeBench',
+  '确认导入 LiveCodeBench': 'Confirm LiveCodeBench import',
+  'LiveCodeBench 预览结果': 'LiveCodeBench preview results',
+  'LiveCodeBench 来源信息': 'LiveCodeBench source details',
+  '原始 {{total}} 条 · 选中 {{selected}} 条 · 无效 {{invalid}} 条':
+    '{{total}} raw records / {{selected}} selected / {{invalid}} invalid',
+  筛选条件: 'Filters',
+  '没有可导入题目，请检查筛选条件和坏记录。':
+    'No questions to import. Check the filters and invalid records.',
+  '第 {{index}} 条记录无效': 'Invalid record {{index}}',
+  '部分测试或入口需人工补全。':
+    'Some tests or the entry point require manual completion.',
+  '公开测试 {{public}} 条 · 隐藏测试 {{hidden}} 条':
+    '{{public}} public tests / {{hidden}} hidden tests',
+  'LiveCodeBench 仅支持 JSON / JSONL 缓存。':
+    'LiveCodeBench supports JSON / JSONL caches only.',
+  'LiveCodeBench 缓存不能超过 100MiB。':
+    'LiveCodeBench caches must not exceed 100MiB.',
+  '请输入有效起止日期，开始日期不能晚于结束日期。':
+    'Enter valid dates. The start date must not follow the end date.',
+  '数量上限须为 1–100000 的整数。':
+    'The limit must be an integer between 1 and 100000.',
+  '预览失败，请重试。': 'Preview failed. Please retry.',
+  '请等待当前导入完成。': 'Wait for the current import to finish.',
+  '登录会话已变化，请重新预览。': 'Your login session changed. Preview again.',
   已开启质量分析: 'Quality analysis enabled',
   代码质量与演化分析: 'Code quality and evolution analysis',
   '默认关闭；开启会增加 CPU、执行耗时和沙箱采样开销，不增加模型调用。':

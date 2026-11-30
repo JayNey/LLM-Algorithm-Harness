@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>变更说明 · Web 可直接上传并筛选 LiveCodeBench 原始缓存，预览后确认追加到个人题库。</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #fafbfc;
+  --ink: #202a35;
+  --muted: #566575;
+  --line: #dbe2e8;
+  --accent: #245b85;
+  --highlight: #edf3f7;
+  --hover: #e9eef3;
+  --code-bg: #edf0f4;
+  --code-ink: #263443;
+  --success: #236d4f;
+  --failure: #a83131;
+  --text: 15px;
+  --small: 13px;
+  --label: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #181d23;
+    --ink: #e4eaf0;
+    --muted: #a4b1be;
+    --line: #35404b;
+    --accent: #94c6ec;
+    --highlight: #222e39;
+    --hover: #27323d;
+    --code-bg: #10161d;
+    --code-ink: #e0e8f0;
+    --success: #8ed8b5;
+    --failure: #ffb0a8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text)/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1040px; margin: auto; padding: 32px 32px 48px; }
+.eyebrow { color: var(--accent); font-size: var(--label); font-weight: 500; letter-spacing: .08em; }
+h1 { margin: 8px 0 12px; max-width: 32em; font-size: 28px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+h3 { margin: 0 0 4px; color: var(--muted); font-size: var(--label); font-weight: 500; }
+p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+strong { font-weight: 500; }
+.meta { margin-bottom: 24px; color: var(--muted); font-size: var(--small); overflow-wrap: anywhere; }
+.meta p + p { margin-top: 2px; }
+article { padding: 20px 0 12px; border-top: 1px solid var(--line); }
+article header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.number { color: var(--muted); font: var(--label)/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.comparison section { min-width: 0; padding: 12px; }
+.after { background: var(--highlight); border-radius: 4px; }
+.after h3 { color: var(--accent); }
+.reason { margin-top: 12px; font-size: var(--small); color: var(--muted); }
+.reason strong { margin-right: 8px; color: var(--ink); }
+summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: var(--small); font-weight: 500; border-radius: 4px; }
+summary:hover { background: var(--hover); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count, .tag { color: var(--muted); font-size: var(--label); font-weight: 400; }
+.count { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.file { min-width: 0; padding: 0 0 16px; scroll-margin-top: 20px; }
+.file:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+.file-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.file-heading code { min-width: 0; font-size: var(--small); overflow-wrap: anywhere; }
+.tag { white-space: nowrap; }
+pre { margin: 8px 0 0; padding: 12px 16px; overflow: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 4px; font: var(--small)/1.65 ui-monospace, Consolas, monospace; tab-size: 2; }
+footer { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+footer h2 { margin-bottom: 8px; }
+.check { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.status { padding-top: 2px; font-size: var(--label); font-weight: 500; }
+.passed { color: var(--success); }
+.failed { color: var(--failure); }
+.not-run, .unknown { color: var(--muted); }
+.check p { margin-top: 2px; color: var(--muted); font-size: var(--small); }
+.more { border-top: 1px solid var(--line); }
+.more > summary { padding-block: 12px; }
+.diagram { margin: 0; padding: 20px 0; border-top: 1px solid var(--line); }
+.diagram figcaption { margin-bottom: 12px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.diagram-svg { display: block; max-width: 100%; height: auto; margin: auto; overflow: visible; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.diagram-svg text { fill: var(--ink); }
+.diagram-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.diagram-svg marker path { fill: var(--muted); }
+.diagram-edge-label { fill: var(--page); }
+.diagram-svg .diagram-edge-text { fill: var(--muted); font-size: 12px; }
+.diagram-node rect { fill: var(--page); stroke: var(--line); stroke-width: 1.5; }
+.diagram-node.modified rect { fill: var(--highlight); stroke: var(--accent); }
+.diagram-node.added rect { stroke: var(--success); }
+.diagram-node.deleted rect { stroke: var(--failure); stroke-dasharray: 4 3; }
+.diagram-svg .diagram-kind { fill: var(--muted); font-size: 11px; }
+.diagram-node[href] { cursor: pointer; }
+.diagram-node[href]:hover rect, .diagram-node[href]:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.diagram-node[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.diagram-hint { margin-top: 12px; color: var(--muted); font-size: var(--small); text-align: center; }
+.diagram-comparison { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.diagram-comparison > section { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.diagram-comparison > section > h3 { margin-bottom: 12px; }
+.diagram-compact { display: none; }
+@media (max-width: 999px) {
+  .diagram-wide { display: none; }
+  .diagram-compact { display: block; }
+}
+@media (max-width: 640px) {
+  main { padding: 24px 16px 32px; }
+  h1 { font-size: 24px; }
+  .meta { margin-bottom: 20px; }
+  article { padding-top: 16px; }
+  article header { gap: 8px; }
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .check { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+  pre { padding: 12px; }
+  .diagram-comparison { grid-template-columns: minmax(0,1fr); }
+  .diagram-comparison > section { padding: 12px 0; border: 0; }
+}
+</style></head><body><main><div class="eyebrow">COMET / 变更说明</div><h1>Web 可直接上传并筛选 LiveCodeBench 原始缓存，预览后确认追加到个人题库。</h1><div class="meta"><p>比较范围 · 独立 worktree comet/web-livecodebench-import，基于 b7524e281115014dd0468418cf435c5ba16251a4；13 个交付文件，未包含主目录原有 data/tasks/。</p><p>生成时间 · 2026-11-30T12:04:35.620Z</p></div><figure class="diagram"><figcaption>缓存到个人题库</figcaption><svg class="diagram-svg" width="272" height="660" viewBox="0 0 272 660" role="group" aria-labelledby="walkthrough-diagram-0-compact-title walkthrough-diagram-0-compact-description"><title id="walkthrough-diagram-0-compact-title">缓存到个人题库</title><desc id="walkthrough-diagram-0-compact-description">JSON / JSONL 缓存 → 安全解析与 CLI 转换; 安全解析与 CLI 转换 → 预览与本人临时文件; 预览与本人临时文件 → 用户确认追加; 用户确认追加 → 个人题库与去重; 个人题库与去重 → 详情重读 / 评估</desc><defs><marker id="walkthrough-diagram-0-compact-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs><path class="diagram-edge" d="M 136 88 C 136 106, 136 106, 136 121" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 200 C 136 218, 136 218, 136 233" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 312 C 136 330, 136 330, 136 345" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 424 C 136 442, 136 442, 136 457" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 536 C 136 554, 136 554, 136 569" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><g class="diagram-node "><rect x="80" y="12" width="112" height="76" rx="5"/><text class="" x="136" y="45" text-anchor="middle"><tspan x="136" dy="0">JSON /</tspan><tspan x="136" dy="18">JSONL 缓存</tspan></text></g><a class="diagram-node added" href="#walkthrough-file-0-0" aria-label="安全解析与 CLI 转换 · api/files/livecodebench.py"><rect x="80" y="124" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="141" text-anchor="middle"><tspan x="136" dy="0">新增</tspan></text><text class="" x="136" y="159" text-anchor="middle"><tspan x="136" dy="0">安全解析与</tspan><tspan x="136" dy="18">CLI 转换</tspan></text></a><a class="diagram-node modified" href="#walkthrough-file-1-0" aria-label="预览与本人临时文件 · api/files/service.py"><rect x="80" y="236" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="253" text-anchor="middle"><tspan x="136" dy="0">修改</tspan></text><text class="" x="136" y="271" text-anchor="middle"><tspan x="136" dy="0">预览与本人临</tspan><tspan x="136" dy="18">时文件</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-2-0" aria-label="用户确认追加 · frontend/src/pages/Problems/LiveCodeBenchImport.tsx"><rect x="80" y="348" width="112" height="76" rx="5"/><text class="diagram-kind" x="136" y="365" text-anchor="middle"><tspan x="136" dy="0">新增</tspan></text><text class="" x="136" y="383" text-anchor="middle"><tspan x="136" dy="0">用户确认追加</tspan></text></a><g class="diagram-node "><rect x="80" y="460" width="112" height="76" rx="5"/><text class="" x="136" y="493" text-anchor="middle"><tspan x="136" dy="0">个人题库与去</tspan><tspan x="136" dy="18">重</tspan></text></g><g class="diagram-node "><rect x="80" y="572" width="112" height="76" rx="5"/><text class="" x="136" y="605" text-anchor="middle"><tspan x="136" dy="0">详情重读 /</tspan><tspan x="136" dy="18">评估</tspan></text></g></svg><p class="diagram-hint">点击带链接的节点查看相关代码。</p></figure><article><header><span class="number">01</span><h2>原始缓存安全预览</h2></header><div class="comparison"><section><h3>原来</h3><p>Web 仅支持标准题目文件，原始 LiveCodeBench 缓存需要先用 CLI 转换。</p></section><section class="after"><h3>现在</h3><p>上传 JSON/JSONL，按 release、日期、难度及数量筛选，展示摘要、坏记录和人工补全提示；预览不修改题库。</p></section></div><p class="reason"><strong>原因</strong> 复用现有 CLI 转换器，在 Web 边界补齐参数、格式、结构、大小及条目数限制。</p><details><summary>查看文件和关键代码 <span class="count">4</span></summary><div class="file" id="walkthrough-file-0-0"><div class="file-heading"><span class="tag">新增</span><code>api/files/livecodebench.py</code></div><pre><code>options = LiveCodeBenchOptions(...)
+importer.source_digest = sha256(raw).hexdigest()
+problems = importer.transform_to_schema(data)</code></pre></div><div class="file" id="walkthrough-file-0-1"><div class="file-heading"><span class="tag">修改</span><code>api/routes/files.py</code></div><pre><code>POST /api/v1/problems/import/livecodebench/preview
+file + release + start_date + end_date + difficulty + limit</code></pre></div><div class="file" id="walkthrough-file-0-2"><div class="file-heading"><span class="tag">修改</span><code>api/files/middleware.py</code></div><pre><code>UPLOAD_PATHS 增加预览路径，沿用认证、上传速率与并发/字节/超时边界。</code></pre></div><div class="file" id="walkthrough-file-0-3"><div class="file-heading"><span class="tag">修改</span><code>api/documentation.py</code></div><pre><code>补充完整 multipart 参数、curl、响应与临时文件确认说明。</code></pre></div></details></article><article><header><span class="number">02</span><h2>确认导入及来源重读</h2></header><div class="comparison"><section><h3>原来</h3><p>没有原始缓存预览对应的标准上传文件，详情只显示题面与 LeetCode 链接。</p></section><section class="after"><h3>现在</h3><p>预览暂存本人不可变标准文件，确认后复用 append 作业；重新打开题目可查看版本、摘要、筛选和测试数量。</p></section></div><p class="reason"><strong>原因</strong> 直接沿用现有归属、TTL、完整性、容量及重复规则，完整题目继续供评估读取。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-1-0"><div class="file-heading"><span class="tag">修改</span><code>api/files/service.py</code></div><pre><code>preview_livecodebench -&gt; _persist(..., category=&quot;upload&quot;)
+personal_problem -&gt; source_summary(problem)</code></pre></div><div class="file" id="walkthrough-file-1-1"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/problems/client.ts</code></div><pre><code>previewLiveCodeBench(file, filters)
+startImport(file_id, &quot;append&quot;)</code></pre></div><div class="file" id="walkthrough-file-1-2"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/problems/types.ts</code></div><pre><code>LiveCodeBenchPreview / LiveCodeBenchSource / LiveCodeBenchFilters</code></pre></div></details></article><article><header><span class="number">03</span><h2>页面交互与实际验收</h2></header><div class="comparison"><section><h3>原来</h3><p>没有来源筛选表单、预览确认和来源摘要展示。</p></section><section class="after"><h3>现在</h3><p>提供可读筛选摘要；修改输入作废预览，重复提交与迟到响应受现有导入锁和会话约束。</p></section></div><p class="reason"><strong>原因</strong> 核对用户实际输入、请求、API处理和持久化结果，使用本地缓存及隔离测试数据。</p><details><summary>查看文件和关键代码 <span class="count">6</span></summary><div class="file" id="walkthrough-file-2-0"><div class="file-heading"><span class="tag">新增</span><code>frontend/src/pages/Problems/LiveCodeBenchImport.tsx</code></div><pre><code>选择缓存 -&gt; 配置版本/日期/难度/数量 -&gt; 预览 -&gt; 确认追加</code></pre></div><div class="file" id="walkthrough-file-2-1"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/pages/Problems/ProblemsPage.tsx</code></div><pre><code>共享 submitLock、作业恢复/轮询和 session marker 检查。</code></pre></div><div class="file" id="walkthrough-file-2-2"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/i18n/en-US.ts</code></div><pre><code>补充 LiveCodeBench 英文文案及筛选摘要。</code></pre></div><div class="file" id="walkthrough-file-2-3"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/i18n/zh-CN.ts</code></div><pre><code>补充中文文案，插值与英文目录保持一致。</code></pre></div><div class="file" id="walkthrough-file-2-4"><div class="file-heading"><span class="tag">新增</span><code>tests/test_web_livecodebench_import.py</code></div><pre><code>CLI 字段等价、输入边界、归属/TTL/重复/容量、来源详情与评估冻结测试。</code></pre></div><div class="file" id="walkthrough-file-2-5"><div class="file-heading"><span class="tag">新增</span><code>frontend/scripts/verify-livecodebench.mjs</code></div><pre><code>真实本地 API + Chrome，仅替换 Celery 派发；检查表单、预览、确认、详情、坏记录及会话边界。</code></pre></div></details></article><footer><h2>实际验证</h2><div class="check"><span class="status passed">通过</span><div><strong>Builder 自检</strong><p>190项相关后端回归、31项最终后端专项、29项前端/翻译测试、构建、格式与定向类型检查。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>Runtime 检查</strong><p>Open、Build 与 Verify Guard 均已通过；当前进入 Archive，等待交付方式选择。</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>独立审查</strong><p>已确认 tweak direct/direct/off，不要求独立审查。</p></div></div><div class="check"><span class="status failed">失败</span><div><strong>扩展类型诊断</strong><p>routes/files.py 与 files/middleware.py 存在2处主分支可复现的既有 mypy 错误；新增模块及 FileService 定向检查通过。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>真实浏览器/API验收</strong><p>9项通过：格式/日期、本次实际参数、摘要、预览不改库、双击防重、条件作废、确认追加、来源重读、坏记录和迟到响应会话隔离。使用独立Chrome与临时数据库，仅替换Celery派发。</p></div></div></footer></main><template id="walkthrough-data">eyJzdW1tYXJ5IjoiV2ViIOWPr+ebtOaOpeS4iuS8oOW5tuetm+mAiSBMaXZlQ29kZUJlbmNoIOWOn+Wni+e8k+WtmO+8jOmihOiniOWQjuehruiupOi/veWKoOWIsOS4quS6uumimOW6k+OAgiIsInNjb3BlIjoi54us56uLIHdvcmt0cmVlIGNvbWV0L3dlYi1saXZlY29kZWJlbmNoLWltcG9ydO+8jOWfuuS6jiBiNzUyNGUyODExMTUwMTRkZDA0Njg0MThjZjQzNWM1YmExNjI1MWE077ybMTMg5Liq5Lqk5LuY5paH5Lu277yM5pyq5YyF5ZCr5Li755uu5b2V5Y6f5pyJIGRhdGEvdGFza3Mv44CCIiwiY2hhbmdlcyI6W3sidGl0bGUiOiLljp/lp4vnvJPlrZjlronlhajpooTop4giLCJiZWZvcmUiOiJXZWIg5LuF5pSv5oyB5qCH5YeG6aKY55uu5paH5Lu277yM5Y6f5aeLIExpdmVDb2RlQmVuY2gg57yT5a2Y6ZyA6KaB5YWI55SoIENMSSDovazmjaLjgIIiLCJhZnRlciI6IuS4iuS8oCBKU09OL0pTT05M77yM5oyJIHJlbGVhc2XjgIHml6XmnJ/jgIHpmr7luqblj4rmlbDph4/nrZvpgInvvIzlsZXnpLrmkZjopoHjgIHlnY/orrDlvZXlkozkurrlt6XooaXlhajmj5DnpLrvvJvpooTop4jkuI3kv67mlLnpopjlupPjgIIiLCJyZWFzb24iOiLlpI3nlKjnjrDmnIkgQ0xJIOi9rOaNouWZqO+8jOWcqCBXZWIg6L6555WM6KGl6b2Q5Y+C5pWw44CB5qC85byP44CB57uT5p6E44CB5aSn5bCP5Y+K5p2h55uu5pWw6ZmQ5Yi244CCIiwiZmlsZXMiOlt7InBhdGgiOiJhcGkvZmlsZXMvbGl2ZWNvZGViZW5jaC5weSIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiJvcHRpb25zID0gTGl2ZUNvZGVCZW5jaE9wdGlvbnMoLi4uKVxuaW1wb3J0ZXIuc291cmNlX2RpZ2VzdCA9IHNoYTI1NihyYXcpLmhleGRpZ2VzdCgpXG5wcm9ibGVtcyA9IGltcG9ydGVyLnRyYW5zZm9ybV90b19zY2hlbWEoZGF0YSkifSx7InBhdGgiOiJhcGkvcm91dGVzL2ZpbGVzLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IlBPU1QgL2FwaS92MS9wcm9ibGVtcy9pbXBvcnQvbGl2ZWNvZGViZW5jaC9wcmV2aWV3XG5maWxlICsgcmVsZWFzZSArIHN0YXJ0X2RhdGUgKyBlbmRfZGF0ZSArIGRpZmZpY3VsdHkgKyBsaW1pdCJ9LHsicGF0aCI6ImFwaS9maWxlcy9taWRkbGV3YXJlLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IlVQTE9BRF9QQVRIUyDlop7liqDpooTop4jot6/lvoTvvIzmsr/nlKjorqTor4HjgIHkuIrkvKDpgJ/njofkuI7lubblj5Ev5a2X6IqCL+i2heaXtui+ueeVjOOAgiJ9LHsicGF0aCI6ImFwaS9kb2N1bWVudGF0aW9uLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IuihpeWFheWujOaVtCBtdWx0aXBhcnQg5Y+C5pWw44CBY3VybOOAgeWTjeW6lOS4juS4tOaXtuaWh+S7tuehruiupOivtOaYjuOAgiJ9XX0seyJ0aXRsZSI6IuehruiupOWvvOWFpeWPiuadpea6kOmHjeivuyIsImJlZm9yZSI6IuayoeacieWOn+Wni+e8k+WtmOmihOiniOWvueW6lOeahOagh+WHhuS4iuS8oOaWh+S7tu+8jOivpuaDheWPquaYvuekuumimOmdouS4jiBMZWV0Q29kZSDpk77mjqXjgIIiLCJhZnRlciI6IumihOiniOaaguWtmOacrOS6uuS4jeWPr+WPmOagh+WHhuaWh+S7tu+8jOehruiupOWQjuWkjeeUqCBhcHBlbmQg5L2c5Lia77yb6YeN5paw5omT5byA6aKY55uu5Y+v5p+l55yL54mI5pys44CB5pGY6KaB44CB562b6YCJ5ZKM5rWL6K+V5pWw6YeP44CCIiwicmVhc29uIjoi55u05o6l5rK/55So546w5pyJ5b2S5bGe44CBVFRM44CB5a6M5pW05oCn44CB5a656YeP5Y+K6YeN5aSN6KeE5YiZ77yM5a6M5pW06aKY55uu57un57ut5L6b6K+E5Lyw6K+75Y+W44CCIiwiZmlsZXMiOlt7InBhdGgiOiJhcGkvZmlsZXMvc2VydmljZS5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiJwcmV2aWV3X2xpdmVjb2RlYmVuY2ggLT4gX3BlcnNpc3QoLi4uLCBjYXRlZ29yeT1cInVwbG9hZFwiKVxucGVyc29uYWxfcHJvYmxlbSAtPiBzb3VyY2Vfc3VtbWFyeShwcm9ibGVtKSJ9LHsicGF0aCI6ImZyb250ZW5kL3NyYy9wcm9ibGVtcy9jbGllbnQudHMiLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoicHJldmlld0xpdmVDb2RlQmVuY2goZmlsZSwgZmlsdGVycylcbnN0YXJ0SW1wb3J0KGZpbGVfaWQsIFwiYXBwZW5kXCIpIn0seyJwYXRoIjoiZnJvbnRlbmQvc3JjL3Byb2JsZW1zL3R5cGVzLnRzIiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IkxpdmVDb2RlQmVuY2hQcmV2aWV3IC8gTGl2ZUNvZGVCZW5jaFNvdXJjZSAvIExpdmVDb2RlQmVuY2hGaWx0ZXJzIn1dfSx7InRpdGxlIjoi6aG16Z2i5Lqk5LqS5LiO5a6e6ZmF6aqM5pS2IiwiYmVmb3JlIjoi5rKh5pyJ5p2l5rqQ562b6YCJ6KGo5Y2V44CB6aKE6KeI56Gu6K6k5ZKM5p2l5rqQ5pGY6KaB5bGV56S644CCIiwiYWZ0ZXIiOiLmj5Dkvpvlj6/or7vnrZvpgInmkZjopoHvvJvkv67mlLnovpPlhaXkvZzlup/pooTop4jvvIzph43lpI3mj5DkuqTkuI7ov5/liLDlk43lupTlj5fnjrDmnInlr7zlhaXplIHlkozkvJror53nuqbmnZ/jgIIiLCJyZWFzb24iOiLmoLjlr7nnlKjmiLflrp7pmYXovpPlhaXjgIHor7fmsYLjgIFBUEnlpITnkIblkozmjIHkuYXljJbnu5PmnpzvvIzkvb/nlKjmnKzlnLDnvJPlrZjlj4rpmpTnprvmtYvor5XmlbDmja7jgIIiLCJmaWxlcyI6W3sicGF0aCI6ImZyb250ZW5kL3NyYy9wYWdlcy9Qcm9ibGVtcy9MaXZlQ29kZUJlbmNoSW1wb3J0LnRzeCIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiLpgInmi6nnvJPlrZggLT4g6YWN572u54mI5pysL+aXpeacny/pmr7luqYv5pWw6YePIC0+IOmihOiniCAtPiDnoa7orqTov73liqAifSx7InBhdGgiOiJmcm9udGVuZC9zcmMvcGFnZXMvUHJvYmxlbXMvUHJvYmxlbXNQYWdlLnRzeCIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiLlhbHkuqsgc3VibWl0TG9ja+OAgeS9nOS4muaBouWkjS/ova7or6Llkowgc2Vzc2lvbiBtYXJrZXIg5qOA5p+l44CCIn0seyJwYXRoIjoiZnJvbnRlbmQvc3JjL2kxOG4vZW4tVVMudHMiLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoi6KGl5YWFIExpdmVDb2RlQmVuY2gg6Iux5paH5paH5qGI5Y+K562b6YCJ5pGY6KaB44CCIn0seyJwYXRoIjoiZnJvbnRlbmQvc3JjL2kxOG4vemgtQ04udHMiLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoi6KGl5YWF5Lit5paH5paH5qGI77yM5o+S5YC85LiO6Iux5paH55uu5b2V5L+d5oyB5LiA6Ie044CCIn0seyJwYXRoIjoidGVzdHMvdGVzdF93ZWJfbGl2ZWNvZGViZW5jaF9pbXBvcnQucHkiLCJraW5kIjoiYWRkZWQiLCJjb2RlIjoiQ0xJIOWtl+auteetieS7t+OAgei+k+WFpei+ueeVjOOAgeW9kuWxni9UVEwv6YeN5aSNL+WuuemHj+OAgeadpea6kOivpuaDheS4juivhOS8sOWGu+e7k+a1i+ivleOAgiJ9LHsicGF0aCI6ImZyb250ZW5kL3NjcmlwdHMvdmVyaWZ5LWxpdmVjb2RlYmVuY2gubWpzIiwia2luZCI6ImFkZGVkIiwiY29kZSI6Iuecn+WunuacrOWcsCBBUEkgKyBDaHJvbWXvvIzku4Xmm7/mjaIgQ2VsZXJ5IOa0vuWPke+8m+ajgOafpeihqOWNleOAgemihOiniOOAgeehruiupOOAgeivpuaDheOAgeWdj+iusOW9leWPiuS8muivnei+ueeVjOOAgiJ9XX1dLCJ2ZXJpZmljYXRpb24iOlt7ImxhYmVsIjoiQnVpbGRlciDoh6rmo4AiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiIxOTDpobnnm7jlhbPlkI7nq6/lm57lvZLjgIEzMemhueacgOe7iOWQjuerr+S4k+mhueOAgTI56aG55YmN56uvL+e/u+ivkea1i+ivleOAgeaehOW7uuOAgeagvOW8j+S4juWumuWQkeexu+Wei+ajgOafpeOAgiJ9LHsibGFiZWwiOiJSdW50aW1lIOajgOafpSIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6Ik9wZW7jgIFCdWlsZCDkuI4gVmVyaWZ5IEd1YXJkIOWdh+W3sumAmui/h++8m+W9k+WJjei/m+WFpSBBcmNoaXZl77yM562J5b6F5Lqk5LuY5pa55byP6YCJ5oup44CCIn0seyJsYWJlbCI6IueLrOeri+WuoeafpSIsInN0YXR1cyI6Im5vdC1ydW4iLCJkZXRhaWwiOiLlt7Lnoa7orqQgdHdlYWsgZGlyZWN0L2RpcmVjdC9vZmbvvIzkuI3opoHmsYLni6znq4vlrqHmn6XjgIIifSx7ImxhYmVsIjoi5omp5bGV57G75Z6L6K+K5patIiwic3RhdHVzIjoiZmFpbGVkIiwiZGV0YWlsIjoicm91dGVzL2ZpbGVzLnB5IOS4jiBmaWxlcy9taWRkbGV3YXJlLnB5IOWtmOWcqDLlpITkuLvliIbmlK/lj6/lpI3njrDnmoTml6LmnIkgbXlweSDplJnor6/vvJvmlrDlop7mqKHlnZflj4ogRmlsZVNlcnZpY2Ug5a6a5ZCR5qOA5p+l6YCa6L+H44CCIn0seyJsYWJlbCI6Iuecn+Wunua1j+iniOWZqC9BUEnpqozmlLYiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiI56aG56YCa6L+H77ya5qC85byPL+aXpeacn+OAgeacrOasoeWunumZheWPguaVsOOAgeaRmOimgeOAgemihOiniOS4jeaUueW6k+OAgeWPjOWHu+mYsumHjeOAgeadoeS7tuS9nOW6n+OAgeehruiupOi/veWKoOOAgeadpea6kOmHjeivu+OAgeWdj+iusOW9leWSjOi/n+WIsOWTjeW6lOS8muivnemalOemu+OAguS9v+eUqOeLrOeri0Nocm9tZeS4juS4tOaXtuaVsOaNruW6k++8jOS7heabv+aNokNlbGVyeea0vuWPkeOAgiJ9XSwiZGlhZ3JhbXMiOlt7InR5cGUiOiJmbG93IiwidGl0bGUiOiLnvJPlrZjliLDkuKrkurrpopjlupMiLCJub2RlcyI6W3siaWQiOiJ1cGxvYWQiLCJsYWJlbCI6IkpTT04gLyBKU09OTCDnvJPlrZgifSx7ImlkIjoiY29udmVydCIsImxhYmVsIjoi5a6J5YWo6Kej5p6Q5LiOIENMSSDovazmjaIiLCJmaWxlIjoiYXBpL2ZpbGVzL2xpdmVjb2RlYmVuY2gucHkiLCJraW5kIjoiYWRkZWQifSx7ImlkIjoicHJldmlldyIsImxhYmVsIjoi6aKE6KeI5LiO5pys5Lq65Li05pe25paH5Lu2IiwiZmlsZSI6ImFwaS9maWxlcy9zZXJ2aWNlLnB5Iiwia2luZCI6Im1vZGlmaWVkIn0seyJpZCI6ImNvbmZpcm0iLCJsYWJlbCI6IueUqOaIt+ehruiupOi/veWKoCIsImZpbGUiOiJmcm9udGVuZC9zcmMvcGFnZXMvUHJvYmxlbXMvTGl2ZUNvZGVCZW5jaEltcG9ydC50c3giLCJraW5kIjoiYWRkZWQifSx7ImlkIjoic3RvcmUiLCJsYWJlbCI6IuS4quS6uumimOW6k+S4juWOu+mHjSJ9LHsiaWQiOiJ1c2UiLCJsYWJlbCI6IuivpuaDhemHjeivuyAvIOivhOS8sCJ9XSwiZWRnZXMiOlt7ImZyb20iOiJ1cGxvYWQiLCJ0byI6ImNvbnZlcnQifSx7ImZyb20iOiJjb252ZXJ0IiwidG8iOiJwcmV2aWV3In0seyJmcm9tIjoicHJldmlldyIsInRvIjoiY29uZmlybSJ9LHsiZnJvbSI6ImNvbmZpcm0iLCJ0byI6InN0b3JlIn0seyJmcm9tIjoic3RvcmUiLCJ0byI6InVzZSJ9XX1dfQ==</template></body></html>

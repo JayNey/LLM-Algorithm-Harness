@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "后端相关回归（工作区 PYTHONPATH=.）：pytest tests/test_web_livecodebench_import.py tests/test_livecodebench_importer.py tests/test_api_files.py tests/test_leetcode_import_lifecycle.py tests/test_leetcode_batch_import.py tests/test_api_documentation.py --no-cov -q",
+      "result": "passed",
+      "note": "190 passed；日志 /tmp/lcb-backend-verified.log。后续来源摘要兼容修复由31项专项测试重新覆盖。"
+    },
+    {
+      "name": "最终后端专项：PYTHONPATH=. python -m pytest tests/test_web_livecodebench_import.py --no-cov -q",
+      "result": "passed",
+      "note": "31 passed；日志 /tmp/lcb-targeted-final.log，含3项非标准来源元数据兼容测试。"
+    },
+    {
+      "name": "frontend: npm run build",
+      "result": "passed",
+      "note": "TypeScript/Vite 构建成功；/tmp/lcb-frontend-build.log。现有 chunk 大小提示保留。"
+    },
+    {
+      "name": "frontend: node --experimental-strip-types --test src/problems/*.test.ts src/i18n/*.test.ts",
+      "result": "passed",
+      "note": "29 passed；/tmp/lcb-frontend-tests.log。"
+    },
+    {
+      "name": "mypy api/files/livecodebench.py api/files/service.py",
+      "result": "passed",
+      "note": "无类型问题。扩展到 routes/files.py 和 files/middleware.py 的诊断存在2处主分支亦可复现的既有错误，未计为通过，详见验证报告。"
+    },
+    {
+      "name": "Python Ruff / Black、前端 ESLint / Prettier 与 git diff --check",
+      "result": "passed",
+      "note": "覆盖全部13个交付文件；最终命令结果见本次平台执行记录。"
+    },
+    {
+      "name": "真实浏览器/API验收（frontend）：LCB_PYTHON=/Users/verstappen/LLM-Algorithm-Harness/.venv/bin/python LCB_BROWSER=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node scripts/verify-livecodebench.mjs",
+      "result": "passed",
+      "note": "9项通过；真实隔离API、临时SQLite、实际JSON/JSONL及Chrome，仅替换Celery派发；/tmp/lcb-browser-result.log，截图与checks在 /var/folders/h1/2__wtbn123jg2d6k8_c8q19m0000gn/T/lcb-browser-qABWyn。"
+    },
+    {
+      "name": "comet classic openspec -- validate web-livecodebench-import --strict",
+      "result": "passed",
+      "note": "规格校验有效；最终任务清单已逐项核对并完成。"
+    }
+  ]
+}

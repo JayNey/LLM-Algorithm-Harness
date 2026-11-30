@@ -101,6 +101,51 @@ export interface PersonalProblemDetail {
   description: string
   source_url: string | null
   needs_manual_completion: boolean
+  livecodebench?: LiveCodeBenchSource
+}
+
+export interface LiveCodeBenchFilters {
+  release: string
+  start_date?: string
+  end_date?: string
+  difficulty?: 'easy' | 'medium' | 'hard'
+  limit?: number
+}
+
+export interface LiveCodeBenchSource {
+  source_version: string | null
+  content_sha256: string | null
+  filters: {
+    start_date: string | null
+    end_date: string | null
+    difficulty: string | null
+    limit: number | null
+  }
+  input_output_mode: string
+  entry_point: string
+  public_test_count: number
+  hidden_test_count: number
+  manual_completion_notes: string[]
+}
+
+export interface LiveCodeBenchPreview {
+  file_id: string | null
+  source_version: string
+  content_sha256: string
+  filters: LiveCodeBenchSource['filters']
+  total: number
+  selected: number
+  invalid: number
+  errors: { index: number; type: string }[]
+  errors_truncated: boolean
+  problems: {
+    problem_id: string
+    title: string
+    difficulty: string
+    input_output_mode: string
+    needs_manual_completion: boolean
+    manual_completion_notes: string[]
+  }[]
 }
 
 /** 异步导入：POST /files/upload 的 data.file（api/files/service.py _persist 形状）。 */
@@ -257,6 +302,10 @@ export interface ProblemClient {
   directImport(file: File, mode: ImportMode): Promise<DirectImportResult>
   importLeetCode(url: string): Promise<LeetCodeImportResult>
   previewLeetCode(filters: LeetCodeFilters): Promise<LeetCodeCandidate[]>
+  previewLiveCodeBench(
+    file: File,
+    filters: LiveCodeBenchFilters,
+  ): Promise<LiveCodeBenchPreview>
   startLeetCodeBatch(slugs: string[]): Promise<ImportJobStarted>
   retryLeetCodeBatch(jobId: string, slugs: string[]): Promise<ImportJobStarted>
   personalProblem(

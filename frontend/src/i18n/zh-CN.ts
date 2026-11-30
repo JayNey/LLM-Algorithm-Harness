@@ -1,4 +1,41 @@
 export default {
+  '日期 {{start}} 至 {{end}} · 难度 {{difficulty}} · 数量 {{limit}}':
+    '日期 {{start}} 至 {{end}} · 难度 {{difficulty}} · 数量 {{limit}}',
+  不限: '不限',
+  'LiveCodeBench 原始缓存导入': 'LiveCodeBench 原始缓存导入',
+  '上传 JSON / JSONL 原始缓存，预览不会修改题库；确认后追加并跳过重复题目。':
+    '上传 JSON / JSONL 原始缓存，预览不会修改题库；确认后追加并跳过重复题目。',
+  '选择 LiveCodeBench 缓存': '选择 LiveCodeBench 缓存',
+  'LiveCodeBench 版本': 'LiveCodeBench 版本',
+  开始日期: '开始日期',
+  结束日期: '结束日期',
+  数量上限: '数量上限',
+  'LiveCodeBench 开始日期': 'LiveCodeBench 开始日期',
+  'LiveCodeBench 结束日期': 'LiveCodeBench 结束日期',
+  'LiveCodeBench 难度': 'LiveCodeBench 难度',
+  'LiveCodeBench 数量上限': 'LiveCodeBench 数量上限',
+  '预览 LiveCodeBench': '预览 LiveCodeBench',
+  '确认导入 LiveCodeBench': '确认导入 LiveCodeBench',
+  'LiveCodeBench 预览结果': 'LiveCodeBench 预览结果',
+  'LiveCodeBench 来源信息': 'LiveCodeBench 来源信息',
+  '原始 {{total}} 条 · 选中 {{selected}} 条 · 无效 {{invalid}} 条':
+    '原始 {{total}} 条 · 选中 {{selected}} 条 · 无效 {{invalid}} 条',
+  筛选条件: '筛选条件',
+  '没有可导入题目，请检查筛选条件和坏记录。':
+    '没有可导入题目，请检查筛选条件和坏记录。',
+  '第 {{index}} 条记录无效': '第 {{index}} 条记录无效',
+  '部分测试或入口需人工补全。': '部分测试或入口需人工补全。',
+  '公开测试 {{public}} 条 · 隐藏测试 {{hidden}} 条':
+    '公开测试 {{public}} 条 · 隐藏测试 {{hidden}} 条',
+  'LiveCodeBench 仅支持 JSON / JSONL 缓存。':
+    'LiveCodeBench 仅支持 JSON / JSONL 缓存。',
+  'LiveCodeBench 缓存不能超过 100MiB。': 'LiveCodeBench 缓存不能超过 100MiB。',
+  '请输入有效起止日期，开始日期不能晚于结束日期。':
+    '请输入有效起止日期，开始日期不能晚于结束日期。',
+  '数量上限须为 1–100000 的整数。': '数量上限须为 1–100000 的整数。',
+  '预览失败，请重试。': '预览失败，请重试。',
+  '请等待当前导入完成。': '请等待当前导入完成。',
+  '登录会话已变化，请重新预览。': '登录会话已变化，请重新预览。',
   已开启质量分析: '已开启质量分析',
   代码质量与演化分析: '代码质量与演化分析',
   '默认关闭；开启会增加 CPU、执行耗时和沙箱采样开销，不增加模型调用。':

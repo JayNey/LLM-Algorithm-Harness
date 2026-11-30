@@ -13,7 +13,12 @@ from api.auth.cookies import ACCESS_COOKIE
 from api.auth.service import unauthorized
 from api.middleware.errors import ApiError, error_response
 
-UPLOAD_PATHS = {"/api/v1/files/upload", "/api/v1/problems/upload", "/api/v1/configs/upload"}
+UPLOAD_PATHS = {
+    "/api/v1/files/upload",
+    "/api/v1/problems/upload",
+    "/api/v1/configs/upload",
+    "/api/v1/problems/import/livecodebench/preview",
+}
 
 
 class UploadBoundaryMiddleware:
