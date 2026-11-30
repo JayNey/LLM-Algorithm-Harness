@@ -2,6 +2,9 @@ import type { AxiosInstance } from 'axios'
 import { ApiClientError } from '../auth/http.ts'
 import type {
   ApiPage,
+  CodeforcesBatchItem,
+  CodeforcesBatchResult,
+  CodeforcesCandidate,
   DatasetVersion,
   DatasetVersionDetail,
   DeduplicationPreview,
@@ -107,7 +110,7 @@ function personalProblem(value: unknown): PersonalProblemDetail {
     description: text(data.description, 'personal-problem.description'),
     source_url:
       typeof source === 'string' &&
-      /^https:\/\/leetcode\.com\/problems\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(
+      /^(?:https:\/\/leetcode\.com\/problems\/[a-z0-9]+(?:-[a-z0-9]+)*\/|https:\/\/codeforces\.com\/problemset\/problem\/[1-9][0-9]{0,8}\/[A-Z][A-Z0-9]{0,9})$/.test(
         source,
       )
         ? source
@@ -372,6 +375,52 @@ function leetCodeBatchItem(value: unknown, field: string): LeetCodeBatchItem {
   }
 }
 
+function codeforcesKey(value: unknown, field: string): string {
+  const key = text(value, field)
+  if (!/^[1-9][0-9]{0,8}_[A-Z][A-Z0-9]{0,9}$/.test(key)) protocol(field)
+  return key
+}
+
+function codeforcesCandidate(
+  value: unknown,
+  field: string,
+): CodeforcesCandidate {
+  const data = record(value, field)
+  const key = codeforcesKey(data.key, `${field}.key`)
+  const source = `https://codeforces.com/problemset/problem/${key.replace('_', '/')}`
+  if (data.source_url !== source) protocol(`${field}.source_url`)
+  return {
+    key,
+    title: text(data.title, `${field}.title`),
+    rating: nullableNumber(data.rating, `${field}.rating`),
+    tags: array(data.tags, text, `${field}.tags`),
+    source_url: source,
+  }
+}
+
+function codeforcesBatchItem(
+  value: unknown,
+  field: string,
+): CodeforcesBatchItem {
+  const data = record(value, field)
+  const key = codeforcesKey(data.key, `${field}.key`)
+  const { status } = data
+  if (
+    status !== 'pending' &&
+    status !== 'imported' &&
+    status !== 'duplicate' &&
+    status !== 'failed'
+  )
+    protocol(`${field}.status`)
+  if (status !== 'failed') return { key, status }
+  return {
+    key,
+    status,
+    error: text(data.error, `${field}.error`),
+    retryable: boolean(data.retryable, `${field}.retryable`),
+  }
+}
+
 function importProgress(value: unknown): ImportJobProgress {
   const data = record(value, 'import-job')
   const status = text(data.status, 'import-job.status')
@@ -386,6 +435,7 @@ function importProgress(value: unknown): ImportJobProgress {
     protocol('import-job.percentage')
   let result: ImportValidation | null = null
   let batch: LeetCodeBatchResult | undefined
+  let codeforcesBatch: CodeforcesBatchResult | undefined
   let failureDetail: string | null = null
   if (data.result !== null && data.result !== undefined) {
     const report = record(data.result, 'import-job.result')
@@ -401,7 +451,19 @@ function importProgress(value: unknown): ImportJobProgress {
         failed: count(report.failed, 'import-job.result.failed'),
       }
     }
-    if (status === 'completed' && !batch) {
+    if (report.kind === 'codeforces') {
+      codeforcesBatch = {
+        items: array(
+          report.items,
+          codeforcesBatchItem,
+          'import-job.result.items',
+        ),
+        imported: count(report.imported, 'import-job.result.imported'),
+        duplicates: count(report.duplicates, 'import-job.result.duplicates'),
+        failed: count(report.failed, 'import-job.result.failed'),
+      }
+    }
+    if (status === 'completed' && !batch && !codeforcesBatch) {
       result = validation(data.result)
     } else if (status === 'failed') {
       // 失败终态的 result 是 {status_code, detail}；detail 也可能是
@@ -430,6 +492,7 @@ function importProgress(value: unknown): ImportJobProgress {
     percentage,
     result,
     ...(batch ? { batch } : {}),
+    ...(codeforcesBatch ? { codeforcesBatch } : {}),
     failureDetail,
   }
 }
@@ -796,6 +859,32 @@ export function createProblemClient(http: AxiosInstance): ProblemClient {
         await http.post<unknown, unknown>(
           `/problems/import/leetcode/batch/${encodeURIComponent(jobId)}/retry`,
           { slugs },
+          { timeout: 20_000 },
+        ),
+      ),
+    previewCodeforces: async (filters) =>
+      array(
+        await http.post<unknown, unknown>(
+          '/problems/import/codeforces/preview',
+          filters,
+          { timeout: 20_000 },
+        ),
+        codeforcesCandidate,
+        'codeforces-preview',
+      ),
+    startCodeforcesBatch: async (keys) =>
+      importStarted(
+        await http.post<unknown, unknown>(
+          '/problems/import/codeforces/batch',
+          { keys },
+          { timeout: 20_000 },
+        ),
+      ),
+    retryCodeforcesBatch: async (jobId, keys) =>
+      importStarted(
+        await http.post<unknown, unknown>(
+          `/problems/import/codeforces/batch/${encodeURIComponent(jobId)}/retry`,
+          { keys },
           { timeout: 20_000 },
         ),
       ),

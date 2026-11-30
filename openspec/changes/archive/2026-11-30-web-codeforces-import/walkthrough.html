@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>变更说明 · Web 个人题库支持 Codeforces 筛选、只读预览、勾选导入及逐题失败重试。</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #fafbfc;
+  --ink: #202a35;
+  --muted: #566575;
+  --line: #dbe2e8;
+  --accent: #245b85;
+  --highlight: #edf3f7;
+  --hover: #e9eef3;
+  --code-bg: #edf0f4;
+  --code-ink: #263443;
+  --success: #236d4f;
+  --failure: #a83131;
+  --text: 15px;
+  --small: 13px;
+  --label: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #181d23;
+    --ink: #e4eaf0;
+    --muted: #a4b1be;
+    --line: #35404b;
+    --accent: #94c6ec;
+    --highlight: #222e39;
+    --hover: #27323d;
+    --code-bg: #10161d;
+    --code-ink: #e0e8f0;
+    --success: #8ed8b5;
+    --failure: #ffb0a8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text)/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1040px; margin: auto; padding: 32px 32px 48px; }
+.eyebrow { color: var(--accent); font-size: var(--label); font-weight: 500; letter-spacing: .08em; }
+h1 { margin: 8px 0 12px; max-width: 32em; font-size: 28px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+h3 { margin: 0 0 4px; color: var(--muted); font-size: var(--label); font-weight: 500; }
+p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+strong { font-weight: 500; }
+.meta { margin-bottom: 24px; color: var(--muted); font-size: var(--small); overflow-wrap: anywhere; }
+.meta p + p { margin-top: 2px; }
+article { padding: 20px 0 12px; border-top: 1px solid var(--line); }
+article header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.number { color: var(--muted); font: var(--label)/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.comparison section { min-width: 0; padding: 12px; }
+.after { background: var(--highlight); border-radius: 4px; }
+.after h3 { color: var(--accent); }
+.reason { margin-top: 12px; font-size: var(--small); color: var(--muted); }
+.reason strong { margin-right: 8px; color: var(--ink); }
+summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: var(--small); font-weight: 500; border-radius: 4px; }
+summary:hover { background: var(--hover); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count, .tag { color: var(--muted); font-size: var(--label); font-weight: 400; }
+.count { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.file { min-width: 0; padding: 0 0 16px; scroll-margin-top: 20px; }
+.file:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+.file-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.file-heading code { min-width: 0; font-size: var(--small); overflow-wrap: anywhere; }
+.tag { white-space: nowrap; }
+pre { margin: 8px 0 0; padding: 12px 16px; overflow: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 4px; font: var(--small)/1.65 ui-monospace, Consolas, monospace; tab-size: 2; }
+footer { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+footer h2 { margin-bottom: 8px; }
+.check { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.status { padding-top: 2px; font-size: var(--label); font-weight: 500; }
+.passed { color: var(--success); }
+.failed { color: var(--failure); }
+.not-run, .unknown { color: var(--muted); }
+.check p { margin-top: 2px; color: var(--muted); font-size: var(--small); }
+.more { border-top: 1px solid var(--line); }
+.more > summary { padding-block: 12px; }
+.diagram { margin: 0; padding: 20px 0; border-top: 1px solid var(--line); }
+.diagram figcaption { margin-bottom: 12px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.diagram-svg { display: block; max-width: 100%; height: auto; margin: auto; overflow: visible; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.diagram-svg text { fill: var(--ink); }
+.diagram-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.diagram-svg marker path { fill: var(--muted); }
+.diagram-edge-label { fill: var(--page); }
+.diagram-svg .diagram-edge-text { fill: var(--muted); font-size: 12px; }
+.diagram-node rect { fill: var(--page); stroke: var(--line); stroke-width: 1.5; }
+.diagram-node.modified rect { fill: var(--highlight); stroke: var(--accent); }
+.diagram-node.added rect { stroke: var(--success); }
+.diagram-node.deleted rect { stroke: var(--failure); stroke-dasharray: 4 3; }
+.diagram-svg .diagram-kind { fill: var(--muted); font-size: 11px; }
+.diagram-node[href] { cursor: pointer; }
+.diagram-node[href]:hover rect, .diagram-node[href]:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.diagram-node[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.diagram-hint { margin-top: 12px; color: var(--muted); font-size: var(--small); text-align: center; }
+.diagram-comparison { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.diagram-comparison > section { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.diagram-comparison > section > h3 { margin-bottom: 12px; }
+.diagram-compact { display: none; }
+@media (max-width: 999px) {
+  .diagram-wide { display: none; }
+  .diagram-compact { display: block; }
+}
+@media (max-width: 640px) {
+  main { padding: 24px 16px 32px; }
+  h1 { font-size: 24px; }
+  .meta { margin-bottom: 20px; }
+  article { padding-top: 16px; }
+  article header { gap: 8px; }
+  .comparison { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .check { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+  pre { padding: 12px; }
+  .diagram-comparison { grid-template-columns: minmax(0,1fr); }
+  .diagram-comparison > section { padding: 12px 0; border: 0; }
+}
+</style></head><body><main><div class="eyebrow">COMET / 变更说明</div><h1>Web 个人题库支持 Codeforces 筛选、只读预览、勾选导入及逐题失败重试。</h1><div class="meta"><p>比较范围 · 独立 worktree web-codeforces-import，比较基线 b7524e2 与当前工作区；16 个交付文件及本 change 文档。测试生成锁文件不属于交付。</p><p>生成时间 · 2026-11-30T02:40:38.403Z</p></div><figure class="diagram"><figcaption>Codeforces 导入主路径</figcaption><svg class="diagram-svg" width="272" height="780" viewBox="0 0 272 780" role="group" aria-labelledby="walkthrough-diagram-0-compact-title walkthrough-diagram-0-compact-description"><title id="walkthrough-diagram-0-compact-title">Codeforces 导入主路径</title><desc id="walkthrough-diagram-0-compact-description">比赛 / rating / 标签 / 数量 → 只读候选预览; 只读候选预览 → 勾选并确认; 勾选并确认 → 有界后台任务; 有界后台任务 → 逐题事务追加个人库; 逐题事务追加个人库 → 进度 / 重复 / 逐题失败与重试</desc><defs><marker id="walkthrough-diagram-0-compact-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs><path class="diagram-edge" d="M 136 108 C 136 126, 136 126, 136 141" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 240 C 136 258, 136 258, 136 273" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 372 C 136 390, 136 390, 136 405" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 504 C 136 522, 136 522, 136 537" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><path class="diagram-edge" d="M 136 636 C 136 654, 136 654, 136 669" marker-end="url(#walkthrough-diagram-0-compact-arrow)"/><g class="diagram-node "><rect x="80" y="12" width="112" height="96" rx="5"/><text class="" x="136" y="46" text-anchor="middle"><tspan x="136" dy="0">比赛 /</tspan><tspan x="136" dy="18">rating /</tspan><tspan x="136" dy="18">标签 / 数量</tspan></text></g><a class="diagram-node modified" href="#walkthrough-file-1-0" aria-label="只读候选预览 · api/files/service.py"><rect x="80" y="144" width="112" height="96" rx="5"/><text class="diagram-kind" x="136" y="161" text-anchor="middle"><tspan x="136" dy="0">修改</tspan></text><text class="" x="136" y="179" text-anchor="middle"><tspan x="136" dy="0">只读候选预览</tspan></text></a><a class="diagram-node added" href="#walkthrough-file-2-0" aria-label="勾选并确认 · frontend/src/pages/Problems/CodeforcesBatchImport.tsx"><rect x="80" y="276" width="112" height="96" rx="5"/><text class="diagram-kind" x="136" y="293" text-anchor="middle"><tspan x="136" dy="0">新增</tspan></text><text class="" x="136" y="311" text-anchor="middle"><tspan x="136" dy="0">勾选并确认</tspan></text></a><g class="diagram-node "><rect x="80" y="408" width="112" height="96" rx="5"/><text class="" x="136" y="460" text-anchor="middle"><tspan x="136" dy="0">有界后台任务</tspan></text></g><a class="diagram-node modified" href="#walkthrough-file-1-1" aria-label="逐题事务追加个人库 · api/files/store.py"><rect x="80" y="540" width="112" height="96" rx="5"/><text class="diagram-kind" x="136" y="557" text-anchor="middle"><tspan x="136" dy="0">修改</tspan></text><text class="" x="136" y="575" text-anchor="middle"><tspan x="136" dy="0">逐题事务追加</tspan><tspan x="136" dy="18">个人库</tspan></text></a><g class="diagram-node "><rect x="80" y="672" width="112" height="96" rx="5"/><text class="" x="136" y="697" text-anchor="middle"><tspan x="136" dy="0">进度 / 重复</tspan><tspan x="136" dy="18">/</tspan><tspan x="136" dy="18">逐题失败与重</tspan><tspan x="136" dy="18">试</tspan></text></g></svg><p class="diagram-hint">点击带链接的节点查看相关代码。</p></figure><article><header><span class="number">01</span><h2>公开题源筛选与可靠转换</h2></header><div class="comparison"><section><h3>原来</h3><p>Codeforces 只能通过 CLI 导入；解析器可能混合输入输出说明，并遗漏部分样例或样例后的解释。</p></section><section class="after"><h3>现在</h3><p>Web 复用 importer 获取候选列表和选中题面，正确保留独立输入输出说明、全部公开样例及题面解释。</p></section></div><p class="reason"><strong>原因</strong> 支持 issue #531 并保留实际题面和测试语义。</p><details><summary>查看文件和关键代码 <span class="count">2</span></summary><div class="file" id="walkthrough-file-0-0"><div class="file-heading"><span class="tag">修改</span><code>src/importers/codeforces.py</code></div><pre><code>list_public_problems() -&gt; fetch_statement(strict=True) -&gt; transform_to_schema()
+_StatementParser / _SectionTextParser / _SampleParser 保留 HTML 层级及公开样例。</code></pre></div><div class="file" id="walkthrough-file-0-1"><div class="file-heading"><span class="tag">新增</span><code>api/files/codeforces.py</code></div><pre><code>CodeforcesPreviewRequest: contest, min_rating, max_rating, tags, limit(1..50)
+CodeforcesBatchRequest: keys（格式校验，最多 50）</code></pre></div></details></article><article><header><span class="number">02</span><h2>个人库任务与失败反馈</h2></header><div class="comparison"><section><h3>原来</h3><p>在线批量导入任务仅识别 LeetCode。</p></section><section class="after"><h3>现在</h3><p>Codeforces 复用相同逐项事务、后台任务与进度接口，按 ID 跳过已有记录，保留部分成功，隔离账号并限制失败重试。</p></section></div><p class="reason"><strong>原因</strong> 确认后才写库，单项失败不影响已成功项目，避免重复覆盖与越权。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-1-0"><div class="file-heading"><span class="tag">修改</span><code>api/files/service.py</code></div><pre><code>preview_codeforces / queue_codeforces_batch / _process_codeforces_batch
+固定官方端点、8 秒超时、零自动重试、拒绝重定向；错误转换为安全状态码。</code></pre></div><div class="file" id="walkthrough-file-1-1"><div class="file-heading"><span class="tag">修改</span><code>api/files/store.py</code></div><pre><code>record_online_item() 在同一事务中保存个人库与逐项进度；保留原 LeetCode 调用。</code></pre></div><div class="file" id="walkthrough-file-1-2"><div class="file-heading"><span class="tag">修改</span><code>api/routes/files.py</code></div><pre><code>POST /problems/import/codeforces/{preview,batch}
+POST /problems/import/codeforces/batch/{job_id}/retry
+所有路由使用 current_user。</code></pre></div></details></article><article><header><span class="number">03</span><h2>Web 筛选、确认与恢复</h2></header><div class="comparison"><section><h3>原来</h3><p>个人题库在线导入只提供 LeetCode。</p></section><section class="after"><h3>现在</h3><p>新增 Codeforces 比赛/rating/标签/数量表单、真实候选和勾选确认、进度恢复与逐题失败重试；中英文文案明确公开样例的覆盖边界。</p></section></div><p class="reason"><strong>原因</strong> 使用户能核对候选再确认，并理解重复规则和上游失败。</p><details><summary>查看文件和关键代码 <span class="count">3</span></summary><div class="file" id="walkthrough-file-2-0"><div class="file-heading"><span class="tag">新增</span><code>frontend/src/pages/Problems/CodeforcesBatchImport.tsx</code></div><pre><code>改变条件清除候选和勾选；确认仅提交 selected；失败项按原 jobId 重试。</code></pre></div><div class="file" id="walkthrough-file-2-1"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/pages/Problems/ProblemsPage.tsx</code></div><pre><code>沿用账号作用域提交锁和作业恢复；codeforcesBatch 与 LeetCode 结果分别呈现。</code></pre></div><div class="file" id="walkthrough-file-2-2"><div class="file-heading"><span class="tag">修改</span><code>frontend/src/problems/client.ts</code></div><pre><code>验证规范化官方来源、题目标识与逐项结果；发送全部筛选字段。</code></pre></div></details></article><footer><h2>实际验证</h2><div class="check"><span class="status passed">通过</span><div><strong>Builder 自检</strong><p>后端回归 170 passed；API 端点 998 passed；前端 391 passed；浏览器 fixture 25 项无失败。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>静态检查</strong><p>Ruff、Black、ESLint、Prettier、git diff --check 通过；4 个核心文件 mypy 通过。广域 mypy 的 13 项诊断与 main 完全相同，没有新增。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>Runtime 检查</strong><p>Open Guard 和 Build 完成记录已接受，任务 6/6，当前已进入 Verify；OpenSpec strict 校验通过。</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>独立审查</strong><p>按已批准 direct/direct/off 配置未启用独立 reviewer。</p></div></div><div class="check"><span class="status not-run">未执行</span><div><strong>真实 Codeforces 网络与付费模型调用</strong><p>按 issue 验证边界，使用本地 mock；没有依赖真实上游或付费模型。</p></div></div><div class="check"><span class="status passed">通过</span><div><strong>规格一致性核对</strong><p>3 条需求、9 个场景与 5 项设计决定均有实现/检查依据，完整报告见 verification.md；未发现新增偏差。</p></div></div></footer></main><template id="walkthrough-data">eyJzdW1tYXJ5IjoiV2ViIOS4quS6uumimOW6k+aUr+aMgSBDb2RlZm9yY2VzIOetm+mAieOAgeWPquivu+mihOiniOOAgeWLvumAieWvvOWFpeWPiumAkOmimOWksei0pemHjeivleOAgiIsInNjb3BlIjoi54us56uLIHdvcmt0cmVlIHdlYi1jb2RlZm9yY2VzLWltcG9ydO+8jOavlOi+g+Wfuue6vyBiNzUyNGUyIOS4juW9k+WJjeW3peS9nOWMuu+8mzE2IOS4quS6pOS7mOaWh+S7tuWPiuacrCBjaGFuZ2Ug5paH5qGj44CC5rWL6K+V55Sf5oiQ6ZSB5paH5Lu25LiN5bGe5LqO5Lqk5LuY44CCIiwiY2hhbmdlcyI6W3sidGl0bGUiOiLlhazlvIDpopjmupDnrZvpgInkuI7lj6/pnaDovazmjaIiLCJiZWZvcmUiOiJDb2RlZm9yY2VzIOWPquiDvemAmui/hyBDTEkg5a+85YWl77yb6Kej5p6Q5Zmo5Y+v6IO95re35ZCI6L6T5YWl6L6T5Ye66K+05piO77yM5bm26YGX5ryP6YOo5YiG5qC35L6L5oiW5qC35L6L5ZCO55qE6Kej6YeK44CCIiwiYWZ0ZXIiOiJXZWIg5aSN55SoIGltcG9ydGVyIOiOt+WPluWAmemAieWIl+ihqOWSjOmAieS4remimOmdou+8jOato+ehruS/neeVmeeLrOeri+i+k+WFpei+k+WHuuivtOaYjuOAgeWFqOmDqOWFrOW8gOagt+S+i+WPiumimOmdouino+mHiuOAgiIsInJlYXNvbiI6IuaUr+aMgSBpc3N1ZSAjNTMxIOW5tuS/neeVmeWunumZhemimOmdouWSjOa1i+ivleivreS5ieOAgiIsImZpbGVzIjpbeyJwYXRoIjoic3JjL2ltcG9ydGVycy9jb2RlZm9yY2VzLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6Imxpc3RfcHVibGljX3Byb2JsZW1zKCkgLT4gZmV0Y2hfc3RhdGVtZW50KHN0cmljdD1UcnVlKSAtPiB0cmFuc2Zvcm1fdG9fc2NoZW1hKClcbl9TdGF0ZW1lbnRQYXJzZXIgLyBfU2VjdGlvblRleHRQYXJzZXIgLyBfU2FtcGxlUGFyc2VyIOS/neeVmSBIVE1MIOWxgue6p+WPiuWFrOW8gOagt+S+i+OAgiJ9LHsicGF0aCI6ImFwaS9maWxlcy9jb2RlZm9yY2VzLnB5Iiwia2luZCI6ImFkZGVkIiwiY29kZSI6IkNvZGVmb3JjZXNQcmV2aWV3UmVxdWVzdDogY29udGVzdCwgbWluX3JhdGluZywgbWF4X3JhdGluZywgdGFncywgbGltaXQoMS4uNTApXG5Db2RlZm9yY2VzQmF0Y2hSZXF1ZXN0OiBrZXlz77yI5qC85byP5qCh6aqM77yM5pyA5aSaIDUw77yJIn1dfSx7InRpdGxlIjoi5Liq5Lq65bqT5Lu75Yqh5LiO5aSx6LSl5Y+N6aaIIiwiYmVmb3JlIjoi5Zyo57q/5om56YeP5a+85YWl5Lu75Yqh5LuF6K+G5YirIExlZXRDb2Rl44CCIiwiYWZ0ZXIiOiJDb2RlZm9yY2VzIOWkjeeUqOebuOWQjOmAkOmhueS6i+WKoeOAgeWQjuWPsOS7u+WKoeS4jui/m+W6puaOpeWPo++8jOaMiSBJRCDot7Pov4flt7LmnInorrDlvZXvvIzkv53nlZnpg6jliIbmiJDlip/vvIzpmpTnprvotKblj7flubbpmZDliLblpLHotKXph43or5XjgIIiLCJyZWFzb24iOiLnoa7orqTlkI7miY3lhpnlupPvvIzljZXpobnlpLHotKXkuI3lvbHlk43lt7LmiJDlip/pobnnm67vvIzpgb/lhY3ph43lpI3opobnm5bkuI7otormnYPjgIIiLCJmaWxlcyI6W3sicGF0aCI6ImFwaS9maWxlcy9zZXJ2aWNlLnB5Iiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6InByZXZpZXdfY29kZWZvcmNlcyAvIHF1ZXVlX2NvZGVmb3JjZXNfYmF0Y2ggLyBfcHJvY2Vzc19jb2RlZm9yY2VzX2JhdGNoXG7lm7rlrprlrpjmlrnnq6/ngrnjgIE4IOenkui2heaXtuOAgembtuiHquWKqOmHjeivleOAgeaLkue7nemHjeWumuWQke+8m+mUmeivr+i9rOaNouS4uuWuieWFqOeKtuaAgeeggeOAgiJ9LHsicGF0aCI6ImFwaS9maWxlcy9zdG9yZS5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiJyZWNvcmRfb25saW5lX2l0ZW0oKSDlnKjlkIzkuIDkuovliqHkuK3kv53lrZjkuKrkurrlupPkuI7pgJDpobnov5vluqbvvJvkv53nlZnljp8gTGVldENvZGUg6LCD55So44CCIn0seyJwYXRoIjoiYXBpL3JvdXRlcy9maWxlcy5weSIsImtpbmQiOiJtb2RpZmllZCIsImNvZGUiOiJQT1NUIC9wcm9ibGVtcy9pbXBvcnQvY29kZWZvcmNlcy97cHJldmlldyxiYXRjaH1cblBPU1QgL3Byb2JsZW1zL2ltcG9ydC9jb2RlZm9yY2VzL2JhdGNoL3tqb2JfaWR9L3JldHJ5XG7miYDmnInot6/nlLHkvb/nlKggY3VycmVudF91c2Vy44CCIn1dfSx7InRpdGxlIjoiV2ViIOetm+mAieOAgeehruiupOS4juaBouWkjSIsImJlZm9yZSI6IuS4quS6uumimOW6k+WcqOe6v+WvvOWFpeWPquaPkOS+myBMZWV0Q29kZeOAgiIsImFmdGVyIjoi5paw5aKeIENvZGVmb3JjZXMg5q+U6LWbL3JhdGluZy/moIfnrb4v5pWw6YeP6KGo5Y2V44CB55yf5a6e5YCZ6YCJ5ZKM5Yu+6YCJ56Gu6K6k44CB6L+b5bqm5oGi5aSN5LiO6YCQ6aKY5aSx6LSl6YeN6K+V77yb5Lit6Iux5paH5paH5qGI5piO56Gu5YWs5byA5qC35L6L55qE6KaG55uW6L6555WM44CCIiwicmVhc29uIjoi5L2/55So5oi36IO95qC45a+55YCZ6YCJ5YaN56Gu6K6k77yM5bm255CG6Kej6YeN5aSN6KeE5YiZ5ZKM5LiK5ri45aSx6LSl44CCIiwiZmlsZXMiOlt7InBhdGgiOiJmcm9udGVuZC9zcmMvcGFnZXMvUHJvYmxlbXMvQ29kZWZvcmNlc0JhdGNoSW1wb3J0LnRzeCIsImtpbmQiOiJhZGRlZCIsImNvZGUiOiLmlLnlj5jmnaHku7bmuIXpmaTlgJnpgInlkozli77pgInvvJvnoa7orqTku4Xmj5DkuqQgc2VsZWN0ZWTvvJvlpLHotKXpobnmjInljp8gam9iSWQg6YeN6K+V44CCIn0seyJwYXRoIjoiZnJvbnRlbmQvc3JjL3BhZ2VzL1Byb2JsZW1zL1Byb2JsZW1zUGFnZS50c3giLCJraW5kIjoibW9kaWZpZWQiLCJjb2RlIjoi5rK/55So6LSm5Y+35L2c55So5Z+f5o+Q5Lqk6ZSB5ZKM5L2c5Lia5oGi5aSN77ybY29kZWZvcmNlc0JhdGNoIOS4jiBMZWV0Q29kZSDnu5PmnpzliIbliKvlkYjnjrDjgIIifSx7InBhdGgiOiJmcm9udGVuZC9zcmMvcHJvYmxlbXMvY2xpZW50LnRzIiwia2luZCI6Im1vZGlmaWVkIiwiY29kZSI6IumqjOivgeinhOiMg+WMluWumOaWueadpea6kOOAgemimOebruagh+ivhuS4jumAkOmhuee7k+aenO+8m+WPkemAgeWFqOmDqOetm+mAieWtl+auteOAgiJ9XX1dLCJ2ZXJpZmljYXRpb24iOlt7ImxhYmVsIjoiQnVpbGRlciDoh6rmo4AiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiLlkI7nq6/lm57lvZIgMTcwIHBhc3NlZO+8m0FQSSDnq6/ngrkgOTk4IHBhc3NlZO+8m+WJjeerryAzOTEgcGFzc2Vk77yb5rWP6KeI5ZmoIGZpeHR1cmUgMjUg6aG55peg5aSx6LSl44CCIn0seyJsYWJlbCI6IumdmeaAgeajgOafpSIsInN0YXR1cyI6InBhc3NlZCIsImRldGFpbCI6IlJ1ZmbjgIFCbGFja+OAgUVTTGludOOAgVByZXR0aWVy44CBZ2l0IGRpZmYgLS1jaGVjayDpgJrov4fvvJs0IOS4quaguOW/g+aWh+S7tiBteXB5IOmAmui/h+OAguW5v+WfnyBteXB5IOeahCAxMyDpobnor4rmlq3kuI4gbWFpbiDlrozlhajnm7jlkIzvvIzmsqHmnInmlrDlop7jgIIifSx7ImxhYmVsIjoiUnVudGltZSDmo4Dmn6UiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiJPcGVuIEd1YXJkIOWSjCBCdWlsZCDlrozmiJDorrDlvZXlt7LmjqXlj5fvvIzku7vliqEgNi8277yM5b2T5YmN5bey6L+b5YWlIFZlcmlmee+8m09wZW5TcGVjIHN0cmljdCDmoKHpqozpgJrov4fjgIIifSx7ImxhYmVsIjoi54us56uL5a6h5p+lIiwic3RhdHVzIjoibm90LXJ1biIsImRldGFpbCI6IuaMieW3suaJueWHhiBkaXJlY3QvZGlyZWN0L29mZiDphY3nva7mnKrlkK/nlKjni6znq4sgcmV2aWV3ZXLjgIIifSx7ImxhYmVsIjoi55yf5a6eIENvZGVmb3JjZXMg572R57uc5LiO5LuY6LS55qih5Z6L6LCD55SoIiwic3RhdHVzIjoibm90LXJ1biIsImRldGFpbCI6IuaMiSBpc3N1ZSDpqozor4HovrnnlYzvvIzkvb/nlKjmnKzlnLAgbW9ja++8m+ayoeacieS+nei1luecn+WunuS4iua4uOaIluS7mOi0ueaooeWei+OAgiJ9LHsibGFiZWwiOiLop4TmoLzkuIDoh7TmgKfmoLjlr7kiLCJzdGF0dXMiOiJwYXNzZWQiLCJkZXRhaWwiOiIzIOadoemcgOaxguOAgTkg5Liq5Zy65pmv5LiOIDUg6aG56K6+6K6h5Yaz5a6a5Z2H5pyJ5a6e546wL+ajgOafpeS+neaNru+8jOWujOaVtOaKpeWRiuingSB2ZXJpZmljYXRpb24ubWTvvJvmnKrlj5HnjrDmlrDlop7lgY/lt67jgIIifV0sImRpYWdyYW1zIjpbeyJ0eXBlIjoiZmxvdyIsInRpdGxlIjoiQ29kZWZvcmNlcyDlr7zlhaXkuLvot6/lvoQiLCJub2RlcyI6W3siaWQiOiJmaWx0ZXJzIiwibGFiZWwiOiLmr5TotZsgLyByYXRpbmcgLyDmoIfnrb4gLyDmlbDph48ifSx7ImlkIjoicHJldmlldyIsImxhYmVsIjoi5Y+q6K+75YCZ6YCJ6aKE6KeIIiwiZmlsZSI6ImFwaS9maWxlcy9zZXJ2aWNlLnB5Iiwia2luZCI6Im1vZGlmaWVkIn0seyJpZCI6ImNvbmZpcm0iLCJsYWJlbCI6IuWLvumAieW5tuehruiupCIsImZpbGUiOiJmcm9udGVuZC9zcmMvcGFnZXMvUHJvYmxlbXMvQ29kZWZvcmNlc0JhdGNoSW1wb3J0LnRzeCIsImtpbmQiOiJhZGRlZCJ9LHsiaWQiOiJqb2IiLCJsYWJlbCI6IuacieeVjOWQjuWPsOS7u+WKoSJ9LHsiaWQiOiJzdG9yZSIsImxhYmVsIjoi6YCQ6aKY5LqL5Yqh6L+95Yqg5Liq5Lq65bqTIiwiZmlsZSI6ImFwaS9maWxlcy9zdG9yZS5weSIsImtpbmQiOiJtb2RpZmllZCJ9LHsiaWQiOiJyZXN1bHQiLCJsYWJlbCI6Iui/m+W6piAvIOmHjeWkjSAvIOmAkOmimOWksei0peS4jumHjeivlSJ9XSwiZWRnZXMiOlt7ImZyb20iOiJmaWx0ZXJzIiwidG8iOiJwcmV2aWV3In0seyJmcm9tIjoicHJldmlldyIsInRvIjoiY29uZmlybSJ9LHsiZnJvbSI6ImNvbmZpcm0iLCJ0byI6ImpvYiJ9LHsiZnJvbSI6ImpvYiIsInRvIjoic3RvcmUifSx7ImZyb20iOiJzdG9yZSIsInRvIjoicmVzdWx0In1dfV19</template></body></html>

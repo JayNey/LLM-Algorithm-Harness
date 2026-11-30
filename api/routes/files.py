@@ -13,6 +13,11 @@ from starlette.datastructures import FormData, UploadFile
 from api.auth.dependencies import current_user
 from api.auth.service import Principal
 from api.db.engine import get_db
+from api.files.codeforces import (
+    CodeforcesBatchRequest,
+    CodeforcesCandidate,
+    CodeforcesPreviewRequest,
+)
 from api.files.dependencies import file_service
 from api.files.leetcode import LeetCodeBatchRequest, LeetCodeCandidate, LeetCodePreviewRequest
 from api.files.livecodebench import LiveCodeBenchOptions, LiveCodeBenchSource
@@ -288,6 +293,42 @@ def retry_leetcode_batch(
     db: Session = Depends(get_db),
 ) -> ApiResponse[dict[str, Any]]:
     retry_id = service.queue_leetcode_batch(principal.user_id, request.slugs, retry_job_id=job_id)
+    return enqueue_import(retry_id, principal.user_id, service, db)
+
+
+@router.post("/problems/import/codeforces/preview")
+def preview_codeforces(
+    request: CodeforcesPreviewRequest,
+    principal: Principal = Depends(current_user),
+    service: FileService = Depends(file_service),
+) -> ApiResponse[list[CodeforcesCandidate]]:
+    return ApiResponse(
+        success=True,
+        data=service.preview_codeforces(request, principal.user_id),
+        message="Codeforces candidates",
+    )
+
+
+@router.post("/problems/import/codeforces/batch", status_code=202)
+def import_codeforces_batch(
+    request: CodeforcesBatchRequest,
+    principal: Principal = Depends(current_user),
+    service: FileService = Depends(file_service),
+    db: Session = Depends(get_db),
+) -> ApiResponse[dict[str, Any]]:
+    job_id = service.queue_codeforces_batch(principal.user_id, request.keys)
+    return enqueue_import(job_id, principal.user_id, service, db)
+
+
+@router.post("/problems/import/codeforces/batch/{job_id}/retry", status_code=202)
+def retry_codeforces_batch(
+    job_id: str,
+    request: CodeforcesBatchRequest,
+    principal: Principal = Depends(current_user),
+    service: FileService = Depends(file_service),
+    db: Session = Depends(get_db),
+) -> ApiResponse[dict[str, Any]]:
+    retry_id = service.queue_codeforces_batch(principal.user_id, request.keys, retry_job_id=job_id)
     return enqueue_import(retry_id, principal.user_id, service, db)
 
 

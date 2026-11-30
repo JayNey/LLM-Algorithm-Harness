@@ -97,6 +97,36 @@ export interface LeetCodeBatchResult {
   failed: number
 }
 
+export interface CodeforcesFilters {
+  contest: number | null
+  min_rating: number | null
+  max_rating: number | null
+  tags: string[]
+  limit: number
+}
+
+export interface CodeforcesCandidate {
+  key: string
+  title: string
+  rating: number | null
+  tags: string[]
+  source_url: string
+}
+
+export interface CodeforcesBatchItem {
+  key: string
+  status: 'pending' | 'imported' | 'duplicate' | 'failed'
+  error?: string
+  retryable?: boolean
+}
+
+export interface CodeforcesBatchResult {
+  items: CodeforcesBatchItem[]
+  imported: number
+  duplicates: number
+  failed: number
+}
+
 export interface PersonalProblemDetail {
   description: string
   source_url: string | null
@@ -170,6 +200,7 @@ export interface ImportJobProgress {
   percentage: number
   result: ImportValidation | null
   batch?: LeetCodeBatchResult
+  codeforcesBatch?: CodeforcesBatchResult
   /** 失败终态时从 result.detail 提取的错误说明 */
   failureDetail: string | null
 }
@@ -308,6 +339,9 @@ export interface ProblemClient {
   ): Promise<LiveCodeBenchPreview>
   startLeetCodeBatch(slugs: string[]): Promise<ImportJobStarted>
   retryLeetCodeBatch(jobId: string, slugs: string[]): Promise<ImportJobStarted>
+  previewCodeforces(filters: CodeforcesFilters): Promise<CodeforcesCandidate[]>
+  startCodeforcesBatch(keys: string[]): Promise<ImportJobStarted>
+  retryCodeforcesBatch(jobId: string, keys: string[]): Promise<ImportJobStarted>
   personalProblem(
     problemId: string,
     signal?: AbortSignal,

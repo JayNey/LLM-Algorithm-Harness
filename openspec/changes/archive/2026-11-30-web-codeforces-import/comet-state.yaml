@@ -1,0 +1,2330 @@
+# comet-execution: managed-run
+change_id: 4e3adec6-f424-42be-84e4-1e1ab6d719bf
+workflow: tweak
+language: zh-CN
+phase: archive
+context_compression: off
+build_mode: direct
+build_pause: null
+subagent_dispatch: null
+tdd_mode: direct
+review_mode: off
+isolation: worktree
+verify_mode: light
+auto_transition: true
+base_ref: b7524e281115014dd0468418cf435c5ba16251a4
+design_doc: null
+plan: null
+verify_result: pass
+verify_failures: 0
+verification_report: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+branch_status: pending
+created_at: 2026-11-29
+verified_at: 2026-11-30
+archive_confirmation: confirmed
+archived: true
+bound_branch: comet/web-codeforces-import
+run_checkpoint:
+  schema: comet.workflow-run-checkpoint.v1
+  hash: d578350d79d8922636ad73c333db7b41e13dca251c33f1f097933816e6827efe
+  run:
+    protocolVersion: 1
+    schemaVersion: 1
+    runId: web-codeforces-import
+    revision: 1
+    workflow:
+      id: comet-classic-tweak
+      version: "2"
+      hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+    definitionHashes:
+      '["comet-classic-tweak","2"]': 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+    initialStateHash: db55a630f27117cf40449b3c80755947fec600f87fddc9c1b22bb7ed9d37d63c
+    input:
+      change: web-codeforces-import
+      changeDir: openspec/changes/web-codeforces-import
+      workspaceBaseline:
+        ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+    state:
+      archiveConfirmation: confirmed
+      archived: true
+      autoTransition: true
+      baseRef: b7524e281115014dd0468418cf435c5ba16251a4
+      boundBranch: comet/web-codeforces-import
+      branchStatus: pending
+      buildMode: direct
+      buildPause: null
+      checkEpoch: 5
+      classicMigration: null
+      classicProfile: null
+      contextCompression: off
+      createdAt: 2026-11-29
+      designDoc: null
+      directOverride: null
+      handoffContext: null
+      handoffHash: null
+      isolation: worktree
+      language: zh-CN
+      phase: archive
+      plan: null
+      reviewMode: off
+      subagentDispatch: null
+      tddMode: direct
+      verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+      verifiedAt: 2026-11-30
+      verifyFailures: 0
+      verifyMode: light
+      verifyResult: pass
+      workflow: tweak
+    status: running
+    sequence: 10
+    actions:
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-b47998a0d9db9e77beee2f58ae645153514fe4ba5fd4fd973421b0328d0dfec8
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:1
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs: {}
+        inputHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+        outcome:
+          actionId: web-codeforces-import:1
+          attempt: 1
+          claimToken: portable-b47998a0d9db9e77beee2f58ae645153514fe4ba5fd4fd973421b0328d0dfec8
+          inputHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+          outcomeId: a6194c43-d43f-4a6d-be2d-e400a453e6e1
+          output:
+            event: open-complete
+            requirementsEvidence:
+              ref: openspec/changes/web-codeforces-import
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 56712cea3bce39441f0b27ef8a07b87e0c21b02dc963f74ad7f14e34dad18e57
+            outcomeId: a6194c43-d43f-4a6d-be2d-e400a453e6e1
+        reconciliations: []
+        ref: comet-tweak
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.open
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          sessionId: 01a2274f-f618-7221-a86d-c87d57070f39
+          token: portable-16215628a13ae255729e89bb727f70f58833095fdac852dad453dd3475116c42
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:3
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+        inputHash: 526824e1cfcb67445e852137cebeaf01ddf9a5e5bfb8bc80ccc35835c6747808
+        outcome:
+          actionId: web-codeforces-import:3
+          attempt: 1
+          claimToken: portable-16215628a13ae255729e89bb727f70f58833095fdac852dad453dd3475116c42
+          inputHash: 526824e1cfcb67445e852137cebeaf01ddf9a5e5bfb8bc80ccc35835c6747808
+          outcomeId: 9123415b-c867-4b14-89a2-fc18e881fde0
+          output:
+            checks:
+              - name: 后端相关回归
+                note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                  tests/test_codeforces_importer.py tests/test_api_files.py
+                  tests/test_leetcode_batch_import.py
+                  tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                  passed。日志 /tmp/issue531-backend-regression.log
+                result: passed
+              - name: API 端点契约与认证
+                note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                  0，998 passed。日志 /tmp/issue531-endpoints.log
+                result: passed
+              - name: 前端测试
+                note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                result: passed
+              - name: 前端构建
+                note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                  /tmp/issue531-frontend-build.log
+                result: passed
+              - name: 浏览器集成回归（fixture）
+                note: frontend/ CHROME_PATH=本机Chrome
+                  PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                  scripts/verify-problems.mjs all；退出 0，25
+                  assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                  /tmp/issue531-browser-regression/all.json
+                result: passed
+              - name: Python 风格
+                note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                result: passed
+              - name: 前端风格
+                note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                  /tmp/issue531-lint.log
+                result: passed
+              - name: 核心类型检查
+                note: mypy --follow-imports=silent --disable-error-code import-untyped
+                  api/files/codeforces.py api/files/service.py
+                  api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                  files。日志 /tmp/issue531-mypy-focused.log
+                result: passed
+              - name: 广域 mypy 增量对照
+                note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                  0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                result: passed
+              - name: 规格与差异
+                note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                  diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                result: passed
+            event: build-complete
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 830967db7842bc2a3a9a2e369acf3444e151295dc847ecea318b2b30b8af3142
+            outcomeId: 9123415b-c867-4b14-89a2-fc18e881fde0
+        reconciliations: []
+        ref: comet-build
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.build.execute
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-guard
+          token: portable-6cd37ec4886847c3ee3d7081a2005b81916fff38d53c9f8661d8d376a8dd6912
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:4
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.build.execute:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+        inputHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+        outcome:
+          actionId: web-codeforces-import:4
+          attempt: 1
+          claimToken: portable-6cd37ec4886847c3ee3d7081a2005b81916fff38d53c9f8661d8d376a8dd6912
+          inputHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+          outcomeId: 297184fc-1645-4e9f-88c4-ea0a0d2454bd
+          output:
+            checks:
+              - name: 后端相关回归
+                note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                  tests/test_codeforces_importer.py tests/test_api_files.py
+                  tests/test_leetcode_batch_import.py
+                  tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                  passed。日志 /tmp/issue531-backend-regression.log
+                result: passed
+              - name: API 端点契约与认证
+                note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                  0，998 passed。日志 /tmp/issue531-endpoints.log
+                result: passed
+              - name: 前端测试
+                note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                result: passed
+              - name: 前端构建
+                note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                  /tmp/issue531-frontend-build.log
+                result: passed
+              - name: 浏览器集成回归（fixture）
+                note: frontend/ CHROME_PATH=本机Chrome
+                  PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                  scripts/verify-problems.mjs all；退出 0，25
+                  assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                  /tmp/issue531-browser-regression/all.json
+                result: passed
+              - name: Python 风格
+                note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                result: passed
+              - name: 前端风格
+                note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                  /tmp/issue531-lint.log
+                result: passed
+              - name: 核心类型检查
+                note: mypy --follow-imports=silent --disable-error-code import-untyped
+                  api/files/codeforces.py api/files/service.py
+                  api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                  files。日志 /tmp/issue531-mypy-focused.log
+                result: passed
+              - name: 广域 mypy 增量对照
+                note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                  0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                result: passed
+              - name: 规格与差异
+                note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                  diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                result: passed
+            event: verification-ready
+            verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 62cdf126ab34b0e2d95422569a67ad904295a42fb0db96240f9b0773121ad3c4
+            outcomeId: 297184fc-1645-4e9f-88c4-ea0a0d2454bd
+        reconciliations: []
+        ref: comet-verify
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.verify.run
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-state
+          token: portable-b105821bcd6a9320278307e162d58be45d6c7622f5d676b594b6d163aaae25f9
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:6
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.build.execute:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+            tweak.verify.report.evidence:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+            tweak.verify.run:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        inputHash: f39596179a622ac9d03e846bd3f68ff7f9e7bc59eddb9649a07fd7dc546ad961
+        outcome:
+          actionId: web-codeforces-import:6
+          attempt: 1
+          claimToken: portable-b105821bcd6a9320278307e162d58be45d6c7622f5d676b594b6d163aaae25f9
+          inputHash: f39596179a622ac9d03e846bd3f68ff7f9e7bc59eddb9649a07fd7dc546ad961
+          outcomeId: 198066cb-2746-4793-afcf-405c6bd6e60c
+          output:
+            prBaseBranch: main
+            remote: origin
+            summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+              个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+              材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+              origin；可选择 local、push 或 pr，PR base 为 main。当前实现仅修改本次范围，无其他用户改动。相关测试
+              170+998+391 通过，浏览器 25 项通过；广域 mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+            targetBranch: comet/web-codeforces-import
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 70eca2d372d1473a394af35506a2bdadffa7f86cc265daadaec5ba48bf786962
+            outcomeId: 198066cb-2746-4793-afcf-405c6bd6e60c
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.archive.prepare
+        type: invoke_skill
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive-preflight
+          token: portable-e56cf255f4bd25dfa38933425b4f073bce8f7ab6c9b803d8ab3f1ca2822b808b
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:8
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.archive.confirm:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+            tweak.archive.prepare:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+            tweak.build.execute:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+            tweak.verify.report.evidence:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+            tweak.verify.run:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        inputHash: 0384c513db69adb1bbd5e00728f3403c75199cc7bb94fd30a643e58fd8b02ed8
+        outcome:
+          actionId: web-codeforces-import:8
+          attempt: 1
+          claimToken: portable-e56cf255f4bd25dfa38933425b4f073bce8f7ab6c9b803d8ab3f1ca2822b808b
+          inputHash: 0384c513db69adb1bbd5e00728f3403c75199cc7bb94fd30a643e58fd8b02ed8
+          outcomeId: d7e4528c-c72e-4e1f-99fa-d92c8d82ad7b
+          output:
+            baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+            deliveryAction: pr
+            deliveryPaths:
+              - api/files/codeforces.py
+              - api/files/service.py
+              - api/files/store.py
+              - api/routes/files.py
+              - frontend/scripts/verify-problems.mjs
+              - frontend/src/i18n/en-US.ts
+              - frontend/src/i18n/zh-CN.ts
+              - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+              - frontend/src/pages/Problems/ProblemsPage.tsx
+              - frontend/src/problems/client.test.ts
+              - frontend/src/problems/client.ts
+              - frontend/src/problems/types.ts
+              - src/importers/codeforces.py
+              - tests/test_api_files.py
+              - tests/test_codeforces_importer.py
+              - tests/unit/test_api_endpoints.py
+            prBaseBranch: main
+            remote: origin
+            remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+            targetBranch: comet/web-codeforces-import
+            verifiedBranch: comet/web-codeforces-import
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: 62317d0aa10e0f67f12f082d825311f1f5e5809972416d765cb772bed5663d42
+            outcomeId: d7e4528c-c72e-4e1f-99fa-d92c8d82ad7b
+        reconciliations: []
+        ref: classic-archive-preflight
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.archive.preflight
+        type: call_tool
+      - attempt: 1
+        claim:
+          executorId: comet-classic-archive
+          token: portable-3a986fb994eb91f2927d5fc27a78795ed3a29629e65433c3a7095fcf3e4ea4f4
+        executionOrigin:
+          workflow:
+            hash: 518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65
+            id: comet-classic-tweak
+            version: "2"
+        id: web-codeforces-import:9
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.archive.confirm:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+            tweak.archive.preflight:
+              baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+              deliveryAction: pr
+              deliveryPaths:
+                - api/files/codeforces.py
+                - api/files/service.py
+                - api/files/store.py
+                - api/routes/files.py
+                - frontend/scripts/verify-problems.mjs
+                - frontend/src/i18n/en-US.ts
+                - frontend/src/i18n/zh-CN.ts
+                - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+                - frontend/src/pages/Problems/ProblemsPage.tsx
+                - frontend/src/problems/client.test.ts
+                - frontend/src/problems/client.ts
+                - frontend/src/problems/types.ts
+                - src/importers/codeforces.py
+                - tests/test_api_files.py
+                - tests/test_codeforces_importer.py
+                - tests/unit/test_api_endpoints.py
+              prBaseBranch: main
+              remote: origin
+              remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+              targetBranch: comet/web-codeforces-import
+              verifiedBranch: comet/web-codeforces-import
+            tweak.archive.prepare:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+            tweak.build.execute:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+            tweak.verify.report.evidence:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+            tweak.verify.run:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        inputHash: 95b206c9f3242f97b5d11d260baf9aa3c0aad018b8b51b6623a926dce67bc0c1
+        outcome:
+          actionId: web-codeforces-import:9
+          artifacts: []
+          attempt: 1
+          claimToken: portable-3a986fb994eb91f2927d5fc27a78795ed3a29629e65433c3a7095fcf3e4ea4f4
+          inputHash: 95b206c9f3242f97b5d11d260baf9aa3c0aad018b8b51b6623a926dce67bc0c1
+          outcomeId: 2ac08058-ed43-43cc-b46f-d6efe9239f71
+          output:
+            archiveDirectory: openspec/changes/archive/2026-11-30-web-codeforces-import
+          status: succeeded
+        protocolVersion: 1
+        receipts:
+          - hash: abb4325d7f0b35a7b0d1dfae04cfc1e166555121f8ba5102b0f14fdaa87b7465
+            outcomeId: 2ac08058-ed43-43cc-b46f-d6efe9239f71
+        reconciliations: []
+        ref: classic-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: succeeded
+        stepId: tweak.archive.execute
+        type: call_tool
+      - attempt: 1
+        id: web-codeforces-import:10
+        input:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.archive.confirm:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+            tweak.archive.execute:
+              archiveDirectory: openspec/changes/archive/2026-11-30-web-codeforces-import
+            tweak.archive.preflight:
+              baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+              deliveryAction: pr
+              deliveryPaths:
+                - api/files/codeforces.py
+                - api/files/service.py
+                - api/files/store.py
+                - api/routes/files.py
+                - frontend/scripts/verify-problems.mjs
+                - frontend/src/i18n/en-US.ts
+                - frontend/src/i18n/zh-CN.ts
+                - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+                - frontend/src/pages/Problems/ProblemsPage.tsx
+                - frontend/src/problems/client.test.ts
+                - frontend/src/problems/client.ts
+                - frontend/src/problems/types.ts
+                - src/importers/codeforces.py
+                - tests/test_api_files.py
+                - tests/test_codeforces_importer.py
+                - tests/unit/test_api_endpoints.py
+              prBaseBranch: main
+              remote: origin
+              remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+              targetBranch: comet/web-codeforces-import
+              verifiedBranch: comet/web-codeforces-import
+            tweak.archive.prepare:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+            tweak.build.execute:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+            tweak.open:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+            tweak.open.evidence:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+            tweak.verify.report.evidence:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+            tweak.verify.run:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        inputHash: 27f87a8e4196e712ab99fb45f77fd7a56474c790eff54fd2fdbb5f6d350025cb
+        protocolVersion: 1
+        receipts: []
+        reconciliations: []
+        ref: comet-archive
+        requiredCapabilities: []
+        retry: manual
+        runId: web-codeforces-import
+        status: pending
+        stepId: tweak.archive.deliver
+        type: invoke_skill
+    actionContexts:
+      web-codeforces-import:1:
+        results: {}
+        sequence: 1
+      web-codeforces-import:10:
+        results:
+          tweak.archive.confirm:
+            sequence: 7
+            value:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+          tweak.archive.execute:
+            sequence: 9
+            value:
+              archiveDirectory: openspec/changes/archive/2026-11-30-web-codeforces-import
+          tweak.archive.preflight:
+            sequence: 8
+            value:
+              baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+              deliveryAction: pr
+              deliveryPaths:
+                - api/files/codeforces.py
+                - api/files/service.py
+                - api/files/store.py
+                - api/routes/files.py
+                - frontend/scripts/verify-problems.mjs
+                - frontend/src/i18n/en-US.ts
+                - frontend/src/i18n/zh-CN.ts
+                - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+                - frontend/src/pages/Problems/ProblemsPage.tsx
+                - frontend/src/problems/client.test.ts
+                - frontend/src/problems/client.ts
+                - frontend/src/problems/types.ts
+                - src/importers/codeforces.py
+                - tests/test_api_files.py
+                - tests/test_codeforces_importer.py
+                - tests/unit/test_api_endpoints.py
+              prBaseBranch: main
+              remote: origin
+              remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+              targetBranch: comet/web-codeforces-import
+              verifiedBranch: comet/web-codeforces-import
+          tweak.archive.prepare:
+            sequence: 6
+            value:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.report.evidence:
+            sequence: 5
+            value:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        sequence: 10
+      web-codeforces-import:3:
+        results:
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+        sequence: 3
+      web-codeforces-import:4:
+        results:
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+        sequence: 4
+      web-codeforces-import:6:
+        results:
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.report.evidence:
+            sequence: 5
+            value:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        sequence: 6
+      web-codeforces-import:8:
+        results:
+          tweak.archive.confirm:
+            sequence: 7
+            value:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+          tweak.archive.prepare:
+            sequence: 6
+            value:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.report.evidence:
+            sequence: 5
+            value:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        sequence: 8
+      web-codeforces-import:9:
+        results:
+          tweak.archive.confirm:
+            sequence: 7
+            value:
+              choice: pr
+              proposal:
+                input:
+                  change: web-codeforces-import
+                  changeDir: openspec/changes/web-codeforces-import
+                  workspaceBaseline:
+                    ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+                outputs:
+                  tweak.archive.prepare:
+                    prBaseBranch: main
+                    remote: origin
+                    summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                      个规格场景完成。归档将合并 frontend/problems-management delta、移动本
+                      change 材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标
+                      main，remote origin；可选择 local、push 或 pr，PR base 为
+                      main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                      mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                    targetBranch: comet/web-codeforces-import
+          tweak.archive.preflight:
+            sequence: 8
+            value:
+              baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+              deliveryAction: pr
+              deliveryPaths:
+                - api/files/codeforces.py
+                - api/files/service.py
+                - api/files/store.py
+                - api/routes/files.py
+                - frontend/scripts/verify-problems.mjs
+                - frontend/src/i18n/en-US.ts
+                - frontend/src/i18n/zh-CN.ts
+                - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+                - frontend/src/pages/Problems/ProblemsPage.tsx
+                - frontend/src/problems/client.test.ts
+                - frontend/src/problems/client.ts
+                - frontend/src/problems/types.ts
+                - src/importers/codeforces.py
+                - tests/test_api_files.py
+                - tests/test_codeforces_importer.py
+                - tests/unit/test_api_endpoints.py
+              prBaseBranch: main
+              remote: origin
+              remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+              targetBranch: comet/web-codeforces-import
+              verifiedBranch: comet/web-codeforces-import
+          tweak.archive.prepare:
+            sequence: 6
+            value:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.report.evidence:
+            sequence: 5
+            value:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        sequence: 9
+    waits:
+      - id: web-codeforces-import:7
+        stepId: tweak.archive.confirm
+        sequence: 7
+        status: resolved
+        proposal:
+          input:
+            change: web-codeforces-import
+            changeDir: openspec/changes/web-codeforces-import
+            workspaceBaseline:
+              ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+          outputs:
+            tweak.archive.prepare:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+        proposalHash: e0b9cc9f6a26c9534dad9f02c99c23dc25ac6a897d1e394999da25088c8f8806
+        choices:
+          - local
+          - push
+          - pr
+          - reverify
+          - later
+        results:
+          tweak.archive.prepare:
+            sequence: 6
+            value:
+              prBaseBranch: main
+              remote: origin
+              summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                origin；可选择 local、push 或 pr，PR base 为
+                main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域 mypy
+                保留与 main 相同的 13 项既有诊断，无新增。"
+              targetBranch: comet/web-codeforces-import
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.report.evidence:
+            sequence: 5
+            value:
+              contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+              ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        decision:
+          id: classic-archive-e0b9cc9f6a26c9534dad9f02c99c23dc25ac6a897d1e394999da25088c8f8806-pr
+          choice: pr
+          proposalHash: e0b9cc9f6a26c9534dad9f02c99c23dc25ac6a897d1e394999da25088c8f8806
+    evidenceWaits:
+      - id: web-codeforces-import:2
+        stepId: tweak.open.evidence
+        sequence: 2
+        kind: classic-open-artifacts
+        status: resolved
+        results:
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+        receipt:
+          ref: openspec/changes/web-codeforces-import
+          contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+          submissionId: a97b7c12-7779-4c2b-af4c-e48380f1457a
+      - id: web-codeforces-import:5
+        stepId: tweak.verify.report.evidence
+        sequence: 5
+        kind: classic-verification-report
+        status: resolved
+        results:
+          tweak.build.execute:
+            sequence: 3
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: build-complete
+          tweak.open:
+            sequence: 1
+            value:
+              event: open-complete
+              requirementsEvidence:
+                ref: openspec/changes/web-codeforces-import
+          tweak.open.evidence:
+            sequence: 2
+            value:
+              contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+              ref: openspec/changes/web-codeforces-import
+          tweak.verify.run:
+            sequence: 4
+            value:
+              checks:
+                - name: 后端相关回归
+                  note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                    tests/test_codeforces_importer.py tests/test_api_files.py
+                    tests/test_leetcode_batch_import.py
+                    tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                    passed。日志 /tmp/issue531-backend-regression.log
+                  result: passed
+                - name: API 端点契约与认证
+                  note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                    0，998 passed。日志 /tmp/issue531-endpoints.log
+                  result: passed
+                - name: 前端测试
+                  note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+                  result: passed
+                - name: 前端构建
+                  note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                    /tmp/issue531-frontend-build.log
+                  result: passed
+                - name: 浏览器集成回归（fixture）
+                  note: frontend/ CHROME_PATH=本机Chrome
+                    PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                    scripts/verify-problems.mjs all；退出 0，25
+                    assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                    /tmp/issue531-browser-regression/all.json
+                  result: passed
+                - name: Python 风格
+                  note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+                  result: passed
+                - name: 前端风格
+                  note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                    /tmp/issue531-lint.log
+                  result: passed
+                - name: 核心类型检查
+                  note: mypy --follow-imports=silent --disable-error-code import-untyped
+                    api/files/codeforces.py api/files/service.py
+                    api/files/store.py src/importers/codeforces.py；退出 0，4 source
+                    files。日志 /tmp/issue531-mypy-focused.log
+                  result: passed
+                - name: 广域 mypy 增量对照
+                  note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                    0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+                  result: passed
+                - name: 规格与差异
+                  note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                    diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+                  result: passed
+              event: verification-ready
+              verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+        receipt:
+          ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+          contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+          submissionId: 9fed991f-5cb7-45b5-a429-afaa34070d46
+    ready: []
+    joins: {}
+    outputs:
+      tweak.archive.confirm:
+        sequence: 7
+        value:
+          choice: pr
+          proposal:
+            input:
+              change: web-codeforces-import
+              changeDir: openspec/changes/web-codeforces-import
+              workspaceBaseline:
+                ref: 8b38e5cf-da1d-4d78-a545-a8d49666acbd
+            outputs:
+              tweak.archive.prepare:
+                prBaseBranch: main
+                remote: origin
+                summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+                  个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change
+                  材料并创建唯一 Git 提交到 comet/web-codeforces-import。目标 main，remote
+                  origin；可选择 local、push 或 pr，PR base 为
+                  main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391 通过，浏览器 25 项通过；广域
+                  mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+                targetBranch: comet/web-codeforces-import
+      tweak.archive.execute:
+        sequence: 9
+        value:
+          archiveDirectory: openspec/changes/archive/2026-11-30-web-codeforces-import
+      tweak.archive.preflight:
+        sequence: 8
+        value:
+          baseCommit: b7524e281115014dd0468418cf435c5ba16251a4
+          deliveryAction: pr
+          deliveryPaths:
+            - api/files/codeforces.py
+            - api/files/service.py
+            - api/files/store.py
+            - api/routes/files.py
+            - frontend/scripts/verify-problems.mjs
+            - frontend/src/i18n/en-US.ts
+            - frontend/src/i18n/zh-CN.ts
+            - frontend/src/pages/Problems/CodeforcesBatchImport.tsx
+            - frontend/src/pages/Problems/ProblemsPage.tsx
+            - frontend/src/problems/client.test.ts
+            - frontend/src/problems/client.ts
+            - frontend/src/problems/types.ts
+            - src/importers/codeforces.py
+            - tests/test_api_files.py
+            - tests/test_codeforces_importer.py
+            - tests/unit/test_api_endpoints.py
+          prBaseBranch: main
+          remote: origin
+          remoteIdentity: 128eeb1e6f0d21b25601fcb7f9aad36adfdfb4d76f37f54f004760410190f351
+          targetBranch: comet/web-codeforces-import
+          verifiedBranch: comet/web-codeforces-import
+      tweak.archive.prepare:
+        sequence: 6
+        value:
+          prBaseBranch: main
+          remote: origin
+          summary: "Issue #531：Web Codeforces 筛选、只读预览、勾选导入、进度与逐项失败重试已实现；6 项任务与 9
+            个规格场景完成。归档将合并 frontend/problems-management delta、移动本 change 材料并创建唯一
+            Git 提交到 comet/web-codeforces-import。目标 main，remote origin；可选择
+            local、push 或 pr，PR base 为 main。当前实现仅修改本次范围，无其他用户改动。相关测试 170+998+391
+            通过，浏览器 25 项通过；广域 mypy 保留与 main 相同的 13 项既有诊断，无新增。"
+          targetBranch: comet/web-codeforces-import
+      tweak.build.execute:
+        sequence: 3
+        value:
+          checks:
+            - name: 后端相关回归
+              note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                tests/test_codeforces_importer.py tests/test_api_files.py
+                tests/test_leetcode_batch_import.py
+                tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                passed。日志 /tmp/issue531-backend-regression.log
+              result: passed
+            - name: API 端点契约与认证
+              note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                0，998 passed。日志 /tmp/issue531-endpoints.log
+              result: passed
+            - name: 前端测试
+              note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+              result: passed
+            - name: 前端构建
+              note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                /tmp/issue531-frontend-build.log
+              result: passed
+            - name: 浏览器集成回归（fixture）
+              note: frontend/ CHROME_PATH=本机Chrome
+                PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                scripts/verify-problems.mjs all；退出 0，25
+                assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                /tmp/issue531-browser-regression/all.json
+              result: passed
+            - name: Python 风格
+              note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+              result: passed
+            - name: 前端风格
+              note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                /tmp/issue531-lint.log
+              result: passed
+            - name: 核心类型检查
+              note: mypy --follow-imports=silent --disable-error-code import-untyped
+                api/files/codeforces.py api/files/service.py api/files/store.py
+                src/importers/codeforces.py；退出 0，4 source files。日志
+                /tmp/issue531-mypy-focused.log
+              result: passed
+            - name: 广域 mypy 增量对照
+              note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+              result: passed
+            - name: 规格与差异
+              note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+              result: passed
+          event: build-complete
+      tweak.open:
+        sequence: 1
+        value:
+          event: open-complete
+          requirementsEvidence:
+            ref: openspec/changes/web-codeforces-import
+      tweak.open.evidence:
+        sequence: 2
+        value:
+          contentHash: 3a053bc754a1f4e0ab704a91a9c877362026dc1fadb42da4d10ce26004be9e58
+          ref: openspec/changes/web-codeforces-import
+      tweak.verify.report.evidence:
+        sequence: 5
+        value:
+          contentHash: e69727b475717e6f6400d7874bdb1c100a8d8593d46e86e074effb56119591f2
+          ref: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+      tweak.verify.run:
+        sequence: 4
+        value:
+          checks:
+            - name: 后端相关回归
+              note: MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest
+                tests/test_codeforces_importer.py tests/test_api_files.py
+                tests/test_leetcode_batch_import.py
+                tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170
+                passed。日志 /tmp/issue531-backend-regression.log
+              result: passed
+            - name: API 端点契约与认证
+              note: .venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出
+                0，998 passed。日志 /tmp/issue531-endpoints.log
+              result: passed
+            - name: 前端测试
+              note: frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log
+              result: passed
+            - name: 前端构建
+              note: frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志
+                /tmp/issue531-frontend-build.log
+              result: passed
+            - name: 浏览器集成回归（fixture）
+              note: frontend/ CHROME_PATH=本机Chrome
+                PROBLEM_QA_DIR=/tmp/issue531-browser-regression node
+                scripts/verify-problems.mjs all；退出 0，25
+                assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告
+                /tmp/issue531-browser-regression/all.json
+              result: passed
+            - name: Python 风格
+              note: ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。
+              result: passed
+            - name: 前端风格
+              note: frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志
+                /tmp/issue531-lint.log
+              result: passed
+            - name: 核心类型检查
+              note: mypy --follow-imports=silent --disable-error-code import-untyped
+                api/files/codeforces.py api/files/service.py api/files/store.py
+                src/importers/codeforces.py；退出 0，4 source files。日志
+                /tmp/issue531-mypy-focused.log
+              result: passed
+            - name: 广域 mypy 增量对照
+              note: 完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出
+                0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log
+              result: passed
+            - name: 规格与差异
+              note: comet classic openspec -- validate web-codeforces-import --strict 与 git
+                diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。
+              result: passed
+          event: verification-ready
+          verificationReport: docs/superpowers/reports/2026-11-30-web-codeforces-import-verify.md
+    children: []
+    lineage: []
+  sourceRevision: 16
+  sourceHash: 8a999b66a58c01e4cf5ed8b023bd505ce9ebf6f2a05d5dfb5a1f009fcce65251
+direct_override: null
+handoff_context: null
+handoff_hash: null
+classic_profile: null
+classic_migration: null
+check_epoch: 5

@@ -36,6 +36,38 @@ export default {
   '预览失败，请重试。': '预览失败，请重试。',
   '请等待当前导入完成。': '请等待当前导入完成。',
   '登录会话已变化，请重新预览。': '登录会话已变化，请重新预览。',
+
+  '从 Codeforces 筛选并导入': '从 Codeforces 筛选并导入',
+  'Codeforces 比赛号': 'Codeforces 比赛号',
+  '最低 rating': '最低 rating',
+  '最高 rating': '最高 rating',
+  'Codeforces 数量上限（1–50）': 'Codeforces 数量上限（1–50）',
+  'Codeforces 标签（逗号分隔）': 'Codeforces 标签（逗号分隔）',
+  '预览 Codeforces 公开题目': '预览 Codeforces 公开题目',
+  'Codeforces 候选题目': 'Codeforces 候选题目',
+  'Codeforces 批量导入结果': 'Codeforces 批量导入结果',
+  '在 Codeforces 查看原题': '在 Codeforces 查看原题',
+  '标签任一匹配；其他筛选条件取交集。每批最多 50 题。':
+    '标签任一匹配；其他筛选条件取交集。每批最多 50 题。',
+  '仅导入公开题面与样例；公开样例不代表独立隐藏测试或正式评测覆盖。':
+    '仅导入公开题面与样例；公开样例不代表独立隐藏测试或正式评测覆盖。',
+  '确认后追加到个人题库；按题目 ID 跳过已有记录，不覆盖原题。':
+    '确认后追加到个人题库；按题目 ID 跳过已有记录，不覆盖原题。',
+  '请输入最多 10 个 Codeforces 英文标签，用逗号分隔。':
+    '请输入最多 10 个 Codeforces 英文标签，用逗号分隔。',
+  '请检查 Codeforces 筛选条件或选中题目。':
+    '请检查 Codeforces 筛选条件或选中题目。',
+  'Codeforces 题目不存在或无法公开访问。':
+    'Codeforces 题目不存在或无法公开访问。',
+  'Codeforces 请求超时，请重试。': 'Codeforces 请求超时，请重试。',
+  'Codeforces 请求触发限流，请稍后重试。':
+    'Codeforces 请求触发限流，请稍后重试。',
+  '暂时无法连接 Codeforces，请稍后重试。':
+    '暂时无法连接 Codeforces，请稍后重试。',
+  'Codeforces 题目转换失败，需人工检查。':
+    'Codeforces 题目转换失败，需人工检查。',
+  'Codeforces 批量导入任务失败，请重试。':
+    'Codeforces 批量导入任务失败，请重试。',
   已开启质量分析: '已开启质量分析',
   代码质量与演化分析: '代码质量与演化分析',
   '默认关闭；开启会增加 CPU、执行耗时和沙箱采样开销，不增加模型调用。':

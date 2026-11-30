@@ -56,6 +56,10 @@ import {
   LiveCodeBenchFilterSummary,
 } from './LiveCodeBenchImport.tsx'
 import {
+  CodeforcesBatchImport,
+  type CodeforcesOutcome,
+} from './CodeforcesBatchImport.tsx'
+import {
   LeetCodeBatchImport,
   type BatchOutcome,
 } from './LeetCodeBatchImport.tsx'
@@ -70,6 +74,13 @@ const LEETCODE_ERRORS: Partial<Record<number, string>> = {
   408: 'LeetCode 请求超时，请重试。',
   429: '导入请求过多，请稍后重试。',
   503: '暂时无法连接 LeetCode，请稍后重试。',
+}
+const CODEFORCES_ERRORS: Partial<Record<number, string>> = {
+  ...LEETCODE_ERRORS,
+  400: '请检查 Codeforces 筛选条件或选中题目。',
+  404: 'Codeforces 题目不存在或无法公开访问。',
+  408: 'Codeforces 请求超时，请重试。',
+  503: '暂时无法连接 Codeforces，请稍后重试。',
 }
 
 function readImportJob(storageKey: string): string | null {
@@ -148,11 +159,15 @@ function ImportPanel({
   const [url, setUrl] = useState('')
   const [mode, setMode] = useState<ImportMode>('append')
   const [busy, setBusy] = useState<
-    'file' | 'leetcode' | 'batch' | 'livecodebench' | null
+    'file' | 'leetcode' | 'batch' | 'livecodebench' | 'codeforces' | null
   >(null)
   const [error, setError] = useState<string | null>(null)
   const [leetcodeError, setLeetcodeError] = useState<string | null>(null)
   const [batchError, setBatchError] = useState<string | null>(null)
+  const [codeforcesError, setCodeforcesError] = useState<string | null>(null)
+  const [codeforcesOutcomes, setCodeforcesOutcomes] = useState<
+    Record<string, CodeforcesOutcome>
+  >({})
   const [batchOutcomes, setBatchOutcomes] = useState<
     Record<string, BatchOutcome>
   >({})
@@ -189,6 +204,19 @@ function ImportPanel({
       if (!stillCurrent()) return
       failures = 0
       setProgress(next)
+      if (next.codeforcesBatch) {
+        const finished = next.codeforcesBatch.items
+          .filter((item) => item.status !== 'pending')
+          .map((item) => [item.key, { ...item, jobId: next.job_id }] as const)
+        setCodeforcesOutcomes((previous) => ({
+          ...previous,
+          ...Object.fromEntries(finished),
+        }))
+        if (next.codeforcesBatch.imported > imported) {
+          imported = next.codeforcesBatch.imported
+          onImported()
+        }
+      }
       if (next.batch) {
         const finished = next.batch.items
           .filter((item) => item.status !== 'pending')
@@ -210,11 +238,19 @@ function ImportPanel({
       forgetImportJob(storageKey, id)
       setJobId(null)
       submitLock.current = false
-      if (next.status === 'completed' && !next.batch) {
+      if (next.status === 'completed' && !next.batch && !next.codeforcesBatch) {
         setReport(next.result)
         onImported()
       } else if (next.status === 'failed') {
-        if (next.batch) {
+        if (next.codeforcesBatch) {
+          setCodeforcesError(
+            next.failureDetail
+              ? t('批量导入任务失败：{{value1}}', {
+                  value1: next.failureDetail,
+                })
+              : 'Codeforces 批量导入任务失败，请重试。',
+          )
+        } else if (next.batch) {
           setBatchError(
             next.failureDetail
               ? t('批量导入任务失败：{{value1}}', {
@@ -243,14 +279,17 @@ function ImportPanel({
       | 'file'
       | 'leetcode'
       | { slugs: string[]; retryJobId?: string }
-      | { fileId: string },
+      | { fileId: string }
+      | { keys: string[]; retryJobId?: string },
   ) {
     const kind =
       typeof request === 'string'
         ? request
         : 'fileId' in request
           ? 'livecodebench'
-          : 'batch'
+          : 'keys' in request
+            ? 'codeforces'
+            : 'batch'
     const selectedFile = file
     const selectedUrl = url.trim()
     const sameSession = () => useAuthStore.getState().session?.marker === owner
@@ -261,7 +300,7 @@ function ImportPanel({
         typeof request !== 'string'
           ? 'fileId' in request
             ? !!request.fileId
-            : request.slugs.length > 0
+            : ('keys' in request ? request.keys : request.slugs).length > 0
           : kind === 'file'
             ? selectedFile !== null
             : !!selectedUrl,
@@ -277,6 +316,7 @@ function ImportPanel({
       setError(null)
       setLeetcodeError(null)
       setBatchError(null)
+      setCodeforcesError(null)
       setReport(null)
       setLeetcodeResult(null)
       setProgress(null)
@@ -300,6 +340,7 @@ function ImportPanel({
     setError(null)
     setLeetcodeError(null)
     setBatchError(null)
+    setCodeforcesError(null)
     setReport(null)
     setLeetcodeResult(null)
     setProgress(null)
@@ -312,11 +353,25 @@ function ImportPanel({
         startedJob = true
         setJobId(started.job_id)
       } else if (typeof request !== 'string') {
-        const started = request.retryJobId
-          ? await client.retryLeetCodeBatch(request.retryJobId, request.slugs)
-          : await client.startLeetCodeBatch(request.slugs)
+        const started =
+          'keys' in request
+            ? request.retryJobId
+              ? await client.retryCodeforcesBatch(
+                  request.retryJobId,
+                  request.keys,
+                )
+              : await client.startCodeforcesBatch(request.keys)
+            : request.retryJobId
+              ? await client.retryLeetCodeBatch(
+                  request.retryJobId,
+                  request.slugs,
+                )
+              : await client.startLeetCodeBatch(request.slugs)
         if (!sameSession()) return
-        if (!request.retryJobId) setBatchOutcomes({})
+        if (!request.retryJobId) {
+          if ('keys' in request) setCodeforcesOutcomes({})
+          else setBatchOutcomes({})
+        }
         rememberImportJob(storageKey, started.job_id)
         startedJob = true
         setJobId(started.job_id)
@@ -343,11 +398,14 @@ function ImportPanel({
       if (sameSession()) {
         const message =
           cause instanceof ApiClientError
-            ? LEETCODE_ERRORS[cause.status ?? 0]
+            ? (kind === 'codeforces' ? CODEFORCES_ERRORS : LEETCODE_ERRORS)[
+                cause.status ?? 0
+              ]
             : undefined
         const fallback =
           cause instanceof Error ? cause.message : '导入失败，请重试'
-        if (kind === 'batch') setBatchError(message ?? fallback)
+        if (kind === 'codeforces') setCodeforcesError(message ?? fallback)
+        else if (kind === 'batch') setBatchError(message ?? fallback)
         else if (kind === 'leetcode') setLeetcodeError(message ?? fallback)
         else setError(fallback)
       }
@@ -558,6 +616,21 @@ function ImportPanel({
         outcomes={Object.values(batchOutcomes)}
         onSubmit={(slugs, retryJobId) => void submit({ slugs, retryJobId })}
       />
+      <CodeforcesBatchImport
+        client={client}
+        blocked={
+          !canSubmitImport(
+            true,
+            busy !== null,
+            progress?.status ?? null,
+            jobId !== null,
+          )
+        }
+        submitting={busy === 'codeforces'}
+        submitError={codeforcesError}
+        outcomes={Object.values(codeforcesOutcomes)}
+        onSubmit={(keys, retryJobId) => void submit({ keys, retryJobId })}
+      />
     </div>
   )
 }
@@ -600,8 +673,19 @@ function PersonalDetail({ problemId }: { problemId: string }) {
       {detail.source_url && (
         <p>
           <a href={detail.source_url} target="_blank" rel="noopener noreferrer">
-            {t('在 LeetCode 查看原题')}
+            {t(
+              detail.source_url.startsWith('https://codeforces.com/')
+                ? '在 Codeforces 查看原题'
+                : '在 LeetCode 查看原题',
+            )}
           </a>
+        </p>
+      )}
+      {detail.source_url?.startsWith('https://codeforces.com/') && (
+        <p>
+          {t(
+            '仅导入公开题面与样例；公开样例不代表独立隐藏测试或正式评测覆盖。',
+          )}
         </p>
       )}
       {detail.needs_manual_completion && (
