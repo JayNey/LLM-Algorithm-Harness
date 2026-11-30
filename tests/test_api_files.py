@@ -1561,3 +1561,366 @@ def test_leetcode_batch_timeout_preserves_results_and_can_retry_pending_items(ap
         json={"slugs": ["pending"]},
     )
     assert response.status_code == 202, response.text
+
+
+def codeforces_statement():
+    return """<div class="problem-statement">
+      <div class="title">Add One</div><p>Output x plus one.</p>
+      <div class="input-specification"><p>One integer x.</p></div>
+      <div class="output-specification"><p>Print the answer.</p></div>
+      <div class="sample-test"><div class="input"><pre>1</pre></div>
+      <div class="output"><pre>2</pre></div></div></div>"""
+
+
+def codeforces_rows():
+    return [
+        {
+            "contestId": 1234,
+            "index": index,
+            "name": "Problem " + index,
+            "rating": rating,
+            "tags": tags,
+        }
+        for index, rating, tags in [
+            ("A", 1600, ["dp"]),
+            ("B", 1600, ["binary search"]),
+            ("C", 2200, ["dp"]),
+            ("D", 1600, ["math"]),
+            ("E", 1600, ["graphs"]),
+            ("F", None, ["dp"]),
+        ]
+    ]
+
+
+def stub_codeforces(monkeypatch, *, rows=None, statuses=None, list_status=200, list_error=None):
+    from src.importers.codeforces import CodeforcesImporter
+
+    calls = []
+    statuses = statuses if statuses is not None else {}
+
+    def get(_session, url, **kwargs):
+        calls.append(url)
+        assert kwargs["timeout"] == 8
+        assert kwargs["allow_redirects"] is False
+        if url == CodeforcesImporter.api_endpoint:
+            if list_error is not None:
+                raise list_error
+            response = Mock(status_code=list_status)
+            response.json.return_value = {
+                "status": "OK",
+                "result": {"problems": rows if rows is not None else codeforces_rows()},
+            }
+            return response
+        assert url.startswith("https://codeforces.com/problemset/problem/1234/")
+        status = statuses.get(url.rsplit("/", 1)[1], 200)
+        if isinstance(status, Exception):
+            raise status
+        return Mock(status_code=status, text=codeforces_statement())
+
+    monkeypatch.setattr("requests.Session.get", get)
+    monkeypatch.setattr("src.importers.codeforces.time.sleep", lambda _: None)
+    return calls
+
+
+def test_codeforces_preview_filters_and_never_writes_or_queues(api, monkeypatch, celery_submit):
+    client, alice, bob, app, *_ = api
+    rows = codeforces_rows()
+    rows.append({**rows[0], "contestId": 9999})
+    calls = stub_codeforces(monkeypatch, rows=rows)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview",
+        headers=auth_headers(alice),
+        json={
+            "contest": 1234,
+            "min_rating": 1500,
+            "max_rating": 1700,
+            "tags": [" DP ", "binary search"],
+            "limit": 1,
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"] == [
+        {
+            "key": "1234_A",
+            "title": "Problem A",
+            "rating": 1600,
+            "tags": ["dp"],
+            "source_url": "https://codeforces.com/problemset/problem/1234/A",
+        }
+    ]
+    assert len(calls) == 1
+    celery_submit.assert_not_called()
+    for tokens in [alice, bob]:
+        assert (
+            client.get("/api/v1/problems/export?format=json", headers=auth_headers(tokens)).json()
+            == []
+        )
+    no_match = client.post(
+        "/api/v1/problems/import/codeforces/preview",
+        headers=auth_headers(alice),
+        json={"contest": 1},
+    )
+    assert no_match.json()["data"] == []
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"contest": -1},
+        {"contest": "1234"},
+        {"contest": True},
+        {"contest": 1.5},
+        {"min_rating": 1700, "max_rating": 1500},
+        {"min_rating": -1},
+        {"max_rating": 10001},
+        {"tags": ["dp"] * 11},
+        {"tags": ["../unsafe"]},
+        {"tags": ["<script>"]},
+        {"limit": 0},
+        {"limit": 51},
+        {"limit": 1.5},
+        {"url": "http://localhost"},
+    ],
+)
+def test_codeforces_preview_rejects_invalid_input_before_network(api, monkeypatch, payload):
+    client, alice, *_ = api
+    calls = stub_codeforces(monkeypatch)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview", headers=auth_headers(alice), json=payload
+    )
+    assert response.status_code == 400, response.text
+    assert not calls
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"keys": []},
+        {"keys": ["1234_A"] * 51},
+        {"keys": ["1234_../A"]},
+        {"keys": ["https://evil.test"]},
+        {"keys": ["0_A"]},
+        {"keys": ["1234_A\n"]},
+    ],
+)
+def test_codeforces_batch_rejects_invalid_input(api, monkeypatch, celery_submit, payload):
+    client, alice, *_ = api
+    calls = stub_codeforces(monkeypatch)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/batch", headers=auth_headers(alice), json=payload
+    )
+    assert response.status_code == 400
+    assert not calls
+    celery_submit.assert_not_called()
+
+
+@pytest.mark.parametrize("status,expected", [(429, 429), (403, 404), (503, 503), (302, 503)])
+def test_codeforces_preview_upstream_failures_are_bounded(api, monkeypatch, status, expected):
+    client, alice, *_ = api
+    calls = stub_codeforces(monkeypatch, list_status=status)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview", headers=auth_headers(alice), json={"limit": 1}
+    )
+    assert response.status_code == expected
+    assert len(calls) == 1
+
+
+def test_codeforces_preview_timeout_is_understandable(api, monkeypatch):
+    import requests
+
+    client, alice, *_ = api
+    calls = stub_codeforces(monkeypatch, list_error=requests.Timeout("private-network-detail"))
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview", headers=auth_headers(alice), json={}
+    )
+    assert response.status_code == 408
+    assert "private-network-detail" not in response.text
+    assert len(calls) == 1
+
+
+def test_codeforces_api_limit_and_special_tag_are_preserved(api, monkeypatch):
+    client, alice, *_ = api
+    rows = [{**codeforces_rows()[0], "tags": ["*special"]}]
+    calls = stub_codeforces(monkeypatch, rows=rows)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview",
+        headers=auth_headers(alice),
+        json={"tags": ["*special"]},
+    )
+    assert response.status_code == 200 and response.json()["data"][0]["tags"] == ["*special"]
+
+    def limited(_session, _url, **_kwargs):
+        response = Mock(status_code=200)
+        response.json.return_value = {"status": "FAILED", "comment": "Call limit exceeded"}
+        return response
+
+    monkeypatch.setattr("requests.Session.get", limited)
+    response = client.post(
+        "/api/v1/problems/import/codeforces/preview", headers=auth_headers(alice), json={}
+    )
+    assert response.status_code == 429
+    assert len(calls) == 1
+
+
+def test_codeforces_batch_metadata_conversion_and_library_capacity_failures(api, monkeypatch):
+    _, _, _, app, *_ = api
+    files = app.state.files
+    owner = app.state.auth.store.find_user("alice")["id"]
+    rows = codeforces_rows()
+    rows[1]["rating"] = "invalid"
+    stub_codeforces(monkeypatch, rows=rows)
+    files.settings.FILE_IMPORT_MAX_ITEMS = 1
+    job_id = files.queue_codeforces_batch(owner, ["1234_A", "1234_B", "1234_C"])
+    files.process_job(job_id, owner)
+    result = files.store.job(job_id, owner)["result"]
+    assert result["imported"] == 1 and result["failed"] == 2
+    assert [item.get("error") for item in result["items"]] == [None, "conversion", "library_limit"]
+    assert all(not item["retryable"] for item in result["items"][1:])
+    assert len(files.store.dataset(owner)) == 1
+
+
+def test_codeforces_list_failure_is_recorded_for_each_item_without_retries(api, monkeypatch):
+    _, _, _, app, *_ = api
+    files = app.state.files
+    owner = app.state.auth.store.find_user("alice")["id"]
+    calls = stub_codeforces(monkeypatch, list_status=429)
+    job_id = files.queue_codeforces_batch(owner, ["1234_A", "1234_B"])
+    files.process_job(job_id, owner)
+    job = files.store.job(job_id, owner)
+    assert job["status"] == "completed" and job["processed"] == 2
+    assert job["result"]["failed"] == 2
+    assert all(
+        item["error"] == "rate_limit" and item["retryable"] for item in job["result"]["items"]
+    )
+    assert len(calls) == 1 and files.store.dataset(owner) == []
+
+
+def test_codeforces_confirm_partial_results_retry_worker_and_owner_isolation(
+    api, monkeypatch, celery_submit
+):
+    import requests
+
+    from src.tasks.imports import run_import_task
+
+    client, alice, bob, app, auth, settings = api
+    headers, other = auth_headers(alice), auth_headers(bob)
+    files = app.state.files
+    owner = app.state.auth.store.find_user("alice")["id"]
+    statuses = {"B": 429, "C": requests.Timeout("private-error"), "D": 404, "E": 302}
+    calls = stub_codeforces(monkeypatch, statuses=statuses)
+    base = "/api/v1/problems/import/codeforces"
+    response = client.post(
+        base + "/batch",
+        headers=headers,
+        json={"keys": ["1234_A", "1234_B", "1234_A", "1234_C", "1234_D", "1234_E"]},
+    )
+    assert response.status_code == 202, response.text
+    job_id = response.json()["data"]["job_id"]
+    assert not calls
+    assert files.store.dataset(owner) == []
+    progress_url = f"/api/v1/imports/{job_id}"
+    retry_url = base + f"/batch/{job_id}/retry"
+    assert client.get(progress_url, headers=other).status_code == 404
+    assert client.post(retry_url, headers=other, json={"keys": ["1234_B"]}).status_code == 404
+    progress = []
+    files.process_job(job_id, owner, on_progress=lambda done, total: progress.append((done, total)))
+    result = client.get(progress_url, headers=headers).json()["data"]
+    assert result["status"] == "completed" and result["processed"] == result["total"] == 5
+    assert progress == [(i, 5) for i in range(1, 6)]
+    report = result["result"]
+    assert (report["kind"], report["imported"], report["failed"]) == ("codeforces", 1, 4)
+    assert [item.get("error") for item in report["items"]] == [
+        None,
+        "rate_limit",
+        "timeout",
+        "unavailable",
+        "unavailable",
+    ]
+    assert [item.get("retryable") for item in report["items"]] == [None, True, True, False, False]
+    assert len(calls) == 6
+    saved = files.store.dataset(owner)[0]
+    assert saved["problem_id"] == "codeforces_1234_A"
+    assert "Output x plus one" in saved["description"]
+    assert saved["source_platform"] == "codeforces"
+    assert saved["source_metadata"]["rating"] == 1600
+    assert saved["source_metadata"]["contest_id"] == 1234
+    assert saved["source_metadata"]["output_specification"]
+    assert saved["constraints"]
+    assert saved["public_test_cases"][0]["input"] == "1"
+    assert saved["public_test_cases"][0]["expected_output"] == "2"
+    assert saved["hidden_test_cases"] == [] and saved["feedback_test_cases"] == []
+    detail_url = "/api/v1/problems/personal/codeforces_1234_A"
+    assert (
+        client.get(detail_url, headers=headers).json()["data"]["source_url"]
+        == "https://codeforces.com/problemset/problem/1234/A"
+    )
+    assert client.get(detail_url, headers=other).status_code == 404
+    assert client.get("/api/v1/problems/export?format=json", headers=other).json() == []
+    for key in ["1234_A", "1234_D", "1234_F"]:
+        assert client.post(retry_url, headers=headers, json={"keys": [key]}).status_code == 400
+    statuses["B"] = 200
+    retried = client.post(retry_url, headers=headers, json={"keys": ["1234_B"]})
+    assert retried.status_code == 202, retried.text
+    retry_id = retried.json()["data"]["job_id"]
+    publish = celery_submit.call_args
+    assert publish.kwargs["args"] == (retry_id, owner)
+    monkeypatch.setenv("AUTH_DATABASE_PATH", str(auth.AUTH_DATABASE_PATH))
+    monkeypatch.setattr("api.auth.config.AuthSettings", lambda: auth)
+    monkeypatch.setattr("api.files.config.FileSettings", lambda: settings)
+    worker = run_import_task.apply(args=(retry_id, owner), task_id=publish.kwargs["task_id"])
+    assert worker.get(propagate=True) == {"job_id": retry_id, "status": "completed"}
+    assert len(files.store.dataset(owner)) == 2
+    assert calls[-1].endswith("/1234/B")
+    before = len(calls)
+    duplicate = client.post(base + "/batch", headers=headers, json={"keys": ["1234_A"]})
+    duplicate_id = duplicate.json()["data"]["job_id"]
+    files.process_job(duplicate_id, owner)
+    assert files.store.job(duplicate_id, owner)["result"]["duplicates"] == 1
+    assert files.store.dataset(owner)[0] == saved
+    assert len(calls) == before
+    bob_job = client.post(base + "/batch", headers=other, json={"keys": ["1234_A"]})
+    bob_id = app.state.auth.store.find_user("bob")["id"]
+    files.process_job(bob_job.json()["data"]["job_id"], bob_id)
+    assert len(files.store.dataset(bob_id)) == 1
+
+
+def test_codeforces_pause_expiry_capacity_and_no_samples(api, monkeypatch):
+    client, alice, _, app, *_ = api
+    files = app.state.files
+    owner = app.state.auth.store.find_user("alice")["id"]
+    stub_codeforces(monkeypatch)
+    job_id = files.queue_codeforces_batch(owner, ["1234_A", "1234_B"])
+    files.process_job(job_id, owner, should_pause=lambda: True)
+    assert files.store.job(job_id, owner)["status"] == "paused"
+    assert files.store.dataset(owner) == []
+    assert files.store.sync_task_status(job_id, owner, "pending") == "pending"
+    files.process_job(job_id, owner, should_pause=lambda: len(files.store.dataset(owner)) == 1)
+    assert files.store.job(job_id, owner)["processed"] == 1
+    files.store.sync_task_status(job_id, owner, "pending")
+    with files.store.connection() as db:
+        db.execute("UPDATE api_file_jobs SET updated_at=0 WHERE id=?", (job_id,))
+    files.cleanup()
+    expired = files.store.job(job_id, owner)
+    assert expired["status"] == "failed"
+    assert expired["result"]["items"][0]["status"] == "imported"
+    assert expired["result"]["items"][1]["error"] == "timeout"
+    assert expired["result"]["failed"] == 1
+    files.settings.FILE_MAX_ACTIVE_IMPORTS = 1
+    retry_id = files.queue_codeforces_batch(owner, ["1234_B"], retry_job_id=job_id)
+    with pytest.raises(HTTPException) as capacity:
+        files.queue_codeforces_batch(owner, ["1234_C"])
+    assert capacity.value.status_code == 429
+    monkeypatch.setattr(
+        "src.importers.codeforces.CodeforcesImporter.parse_statement",
+        staticmethod(lambda _: ("No samples", "input", "output", [])),
+    )
+    files.process_job(retry_id, owner)
+    saved = files.store.dataset(owner)[1]
+    assert saved["needs_manual_completion"] is True
+    assert saved["public_test_cases"] == [] and saved["hidden_test_cases"] == []
+    assert (
+        client.get(
+            "/api/v1/problems/personal/codeforces_1234_B", headers=auth_headers(alice)
+        ).json()["data"]["needs_manual_completion"]
+        is True
+    )

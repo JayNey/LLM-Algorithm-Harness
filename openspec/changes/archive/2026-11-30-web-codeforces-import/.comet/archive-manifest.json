@@ -1,0 +1,41 @@
+{
+  "schema": "comet.classic.archive-manifest.v2",
+  "execution": {
+    "workflow": {
+      "id": "comet-classic-tweak",
+      "version": "2",
+      "hash": "518d3e8e12eb39899775cb7d2ddcc7ddeba10cb1f1d43cff7b03f2ca61a70c65"
+    },
+    "runId": "web-codeforces-import",
+    "actionId": "web-codeforces-import:9",
+    "attempt": 1,
+    "inputHash": "95b206c9f3242f97b5d11d260baf9aa3c0aad018b8b51b6623a926dce67bc0c1",
+    "claimToken": "portable-3a986fb994eb91f2927d5fc27a78795ed3a29629e65433c3a7095fcf3e4ea4f4"
+  },
+  "activeRef": "openspec/changes/web-codeforces-import",
+  "archiveRef": "openspec/changes/archive/2026-11-30-web-codeforces-import",
+  "stateRef": "openspec/changes/archive/2026-11-30-web-codeforces-import/comet-state.yaml",
+  "paths": [
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/.comet/archive-requirements.json",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/.openspec.yaml",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/checks.json",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/design.md",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/proposal.md",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/rulings.md",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/specs/frontend/problems-management/spec.md",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/tasks.md",
+    "openspec/changes/archive/2026-11-30-web-codeforces-import/walkthrough.html",
+    "openspec/specs/frontend/problems-management/spec.md"
+  ],
+  "sourcePaths": [
+    "openspec/changes/web-codeforces-import/.comet/archive-requirements.json",
+    "openspec/changes/web-codeforces-import/.openspec.yaml",
+    "openspec/changes/web-codeforces-import/checks.json",
+    "openspec/changes/web-codeforces-import/design.md",
+    "openspec/changes/web-codeforces-import/proposal.md",
+    "openspec/changes/web-codeforces-import/rulings.md",
+    "openspec/changes/web-codeforces-import/specs/frontend/problems-management/spec.md",
+    "openspec/changes/web-codeforces-import/tasks.md",
+    "openspec/changes/web-codeforces-import/walkthrough.html"
+  ]
+}

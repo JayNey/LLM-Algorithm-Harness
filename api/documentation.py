@@ -608,8 +608,36 @@ OPERATIONS: dict[str, tuple[str, Any]] = {
         "使用返回的新 job_id 查询重试进度。",
         {"job_id": "job-retry-demo", "task_id": "task-retry-demo", "status": "pending"},
     ),
+    "preview_codeforces": (
+        "只读预览 Codeforces 公开题，不写入题库或创建导入任务。contest 为可选的正整数比赛号，"
+        "min_rating/max_rating 为 0–10000 的可选整数且下界不大于上界；tags 最多 10 个，"
+        "忽略大小写并按任一标签匹配，其他条件取交集。limit 默认 20，范围为 1–50。"
+        "响应包含题目标识、标题、rating、标签和规范化来源链接。"
+        "上游超时返回 408，限流返回 429，不可用返回 503。",
+        [
+            {
+                "key": "1234_A",
+                "title": "Problem A",
+                "rating": 1600,
+                "tags": ["dp"],
+                "source_url": "https://codeforces.com/problemset/problem/1234/A",
+            }
+        ],
+    ),
+    "import_codeforces_batch": (
+        "确认将选中的 Codeforces 公开题加入后台导入队列。keys 接受 1–50 个比赛号_题号标识，"
+        "如 1234_A，重复标识只处理一次。任务仅追加到自己的题库，按 problem_id 跳过已有记录且不覆盖。"
+        "使用返回的 job_id 查询进度；逐题失败不回滚成功项。公开样例不代表独立隐藏测试或正式评测覆盖。",
+        {"job_id": "job-demo", "task_id": "task-demo", "status": "pending"},
+    ),
+    "retry_codeforces_batch": (
+        "重试自己的已结束 Codeforces 批次中选定的可恢复失败项。keys 接受 1–50 个"
+        "原任务中标记为 retryable 的题目标识；其他用户的任务返回 404，不可重试的选择返回 400。"
+        "使用返回的新 job_id 查询重试进度。",
+        {"job_id": "job-retry-demo", "task_id": "task-retry-demo", "status": "pending"},
+    ),
     "personal_problem_detail": (
-        "查看自己题库中的题面、LeetCode 来源和人工补全状态；题目不存在或不属于本人时返回 404。",
+        "查看自己题库中的题面、LeetCode/Codeforces 来源和人工补全状态；题目不存在或不属于本人时返回 404。",
         {
             "description": "Return the indices of the two numbers.",
             "source_url": "https://leetcode.com/problems/two-sum/",
@@ -618,7 +646,8 @@ OPERATIONS: dict[str, tuple[str, Any]] = {
     ),
     "import_progress": (
         "查询自己的导入任务进度、完成比例和结果。"
-        "LeetCode 批次的 result.kind 为 leetcode，包含成功、重复和失败数以及逐题状态。"
+        "在线批次的 result.kind 为 leetcode 或 codeforces，包含成功、重复和失败数以及逐题状态；"
+        "LeetCode 项目使用 slug，Codeforces 项目使用 key 标识题目。"
         "失败项的 error 表示原因，retryable 表示是否可按题重试。",
         {
             "job_id": "job-demo",
@@ -1594,6 +1623,14 @@ REQUEST_EXAMPLES: dict[str, Any] = {
         "limit": 20,
     },
     "LeetCodeBatchRequest": {"slugs": ["jump-game-ii"]},
+    "CodeforcesPreviewRequest": {
+        "contest": 1234,
+        "min_rating": 1500,
+        "max_rating": 1700,
+        "tags": ["dp", "binary search"],
+        "limit": 20,
+    },
+    "CodeforcesBatchRequest": {"keys": ["1234_A"]},
     "RegisterInput": {
         "username": "demo",
         "email": "demo@example.com",
@@ -1867,6 +1904,9 @@ def _rate_limit(name: str, path: str) -> str:
         text += " 上传额外按 IP 和用户分别限制 FILE_UPLOAD_RATE_LIMIT（默认 10 次/同一认证窗口）。"
     if path.startswith("/api/v1/problems/import/leetcode"):
         text += " LeetCode 预览、导入和重试共享同一用户的 FILE_UPLOAD_RATE_LIMIT（默认 10 次/同一认证窗口）。"
+    if path.startswith("/api/v1/problems/import/codeforces"):
+        text += " Codeforces 预览、导入和重试共享同一用户的 FILE_UPLOAD_RATE_LIMIT（默认 10 次/同一认证窗口）。"
+        text += " 预览与后台导入受 FILE_MAX_CONCURRENT_IMPORTS（每个 API 进程默认 2 个）限制；创建任务还受 FILE_MAX_ACTIVE_IMPORTS（默认 8 个）容量限制。"
     if (
         name in UPLOAD_OPERATIONS
         or path == "/api/v1/problems/export"

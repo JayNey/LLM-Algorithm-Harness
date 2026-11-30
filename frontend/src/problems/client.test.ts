@@ -525,6 +525,118 @@ test('previews LeetCode metadata and retries only the selected slug', async () =
   ])
 })
 
+test('Codeforces sends every filter and preserves source-specific progress and retries', async () => {
+  const candidate = {
+    key: '1234_A',
+    title: 'Add One',
+    rating: 1600,
+    tags: ['dp'],
+    source_url: 'https://codeforces.com/problemset/problem/1234/A',
+  }
+  const calls: unknown[] = []
+  const client = createProblemClient({
+    post: async (url: string, body: unknown) => {
+      calls.push([url, body])
+      if (url.endsWith('/preview')) return [candidate]
+      return { job_id: 'cf-next', task_id: 'task', status: 'pending' }
+    },
+    get: async (url: string) =>
+      url.includes('/personal/')
+        ? {
+            description: 'Add one',
+            source_url: candidate.source_url,
+            needs_manual_completion: false,
+          }
+        : {
+            job_id: 'cf/1',
+            status: 'completed',
+            processed: 2,
+            total: 2,
+            percentage: 100,
+            result: {
+              kind: 'codeforces',
+              imported: 0,
+              duplicates: 1,
+              failed: 1,
+              items: [
+                { key: '1234_A', status: 'duplicate' },
+                {
+                  key: '1234_B',
+                  status: 'failed',
+                  error: 'rate_limit',
+                  retryable: true,
+                },
+              ],
+            },
+          },
+  } as never)
+  const filters = {
+    contest: 1234,
+    min_rating: 1500,
+    max_rating: 1700,
+    tags: ['dp', 'binary search'],
+    limit: 2,
+  }
+  assert.deepEqual(await client.previewCodeforces(filters), [candidate])
+  await client.startCodeforcesBatch(['1234_A', '1234_B'])
+  const progress = await client.importJob('cf/1')
+  assert.equal(progress.batch, undefined)
+  assert.equal(progress.result, null)
+  assert.equal(progress.codeforcesBatch?.duplicates, 1)
+  assert.equal(progress.codeforcesBatch?.items[1].error, 'rate_limit')
+  assert.equal(progress.codeforcesBatch?.items[1].retryable, true)
+  await client.retryCodeforcesBatch('cf/1', ['1234_B'])
+  assert.deepEqual(calls, [
+    ['/problems/import/codeforces/preview', filters],
+    ['/problems/import/codeforces/batch', { keys: ['1234_A', '1234_B'] }],
+    ['/problems/import/codeforces/batch/cf%2F1/retry', { keys: ['1234_B'] }],
+  ])
+  assert.equal(
+    (await client.personalProblem('codeforces_1234_A')).source_url,
+    candidate.source_url,
+  )
+})
+
+test('Codeforces rejects unsafe candidate identities and mismatched sources', async () => {
+  for (const candidate of [
+    {
+      key: '1234_../A',
+      source_url: 'https://codeforces.com/problemset/problem/1234/A',
+    },
+    { key: '1234_A', source_url: 'https://codeforces.com.evil.test/1234/A' },
+    {
+      key: '1234_A',
+      source_url: 'https://codeforces.com/problemset/problem/1234/B',
+    },
+  ]) {
+    const client = createProblemClient({
+      post: async () => [
+        { title: 'Test', rating: null, tags: [], ...candidate },
+      ],
+    } as never)
+    await assert.rejects(() =>
+      client.previewCodeforces({
+        contest: null,
+        min_rating: null,
+        max_rating: null,
+        tags: [],
+        limit: 1,
+      }),
+    )
+  }
+  const client = createProblemClient({
+    get: async () => ({
+      description: 'Test',
+      source_url: 'https://codeforces.com.evil.test/1234/A',
+      needs_manual_completion: true,
+    }),
+  } as never)
+  assert.equal(
+    (await client.personalProblem('codeforces_1234_A')).source_url,
+    null,
+  )
+})
+
 test('预览、逐项保存并重新打开题集版本', async () => {
   const base = '/problems/governance'
   const token = `${'a'.repeat(64)}.${'b'.repeat(64)}`

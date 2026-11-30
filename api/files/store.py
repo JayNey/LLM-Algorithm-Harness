@@ -443,10 +443,17 @@ class FileStore:
             raise HTTPException(429, "Import capacity reached", headers={"Retry-After": "1"})
 
     def create_leetcode_job(self, user_id: str, slugs: list[str], max_active: int) -> str:
+        return self.create_online_job(user_id, slugs, max_active, "leetcode")
+
+    def create_online_job(self, user_id: str, keys: list[str], max_active: int, kind: str) -> str:
+        if kind not in {"leetcode", "codeforces"}:
+            raise ValueError("Unsupported online source")
         job_id, now = str(uuid.uuid4()), int(time.time())
         result = {
-            "kind": "leetcode",
-            "items": [{"slug": slug, "status": "pending"} for slug in slugs],
+            "kind": kind,
+            "items": [
+                {"slug" if kind == "leetcode" else "key": key, "status": "pending"} for key in keys
+            ],
             "imported": 0,
             "duplicates": 0,
             "failed": 0,
@@ -456,8 +463,8 @@ class FileStore:
             self._check_import_capacity(db, max_active)
             # Batch inputs live in the job, so there is no uploaded file to expire.
             db.execute(
-                "INSERT INTO api_file_jobs(id,user_id,file_id,mode,status,total,created_at,updated_at,result) VALUES (?,?,?,'leetcode','pending',?,?,?,?)",
-                (job_id, user_id, job_id, len(slugs), now, now, json.dumps(result)),
+                "INSERT INTO api_file_jobs(id,user_id,file_id,mode,status,total,created_at,updated_at,result) VALUES (?,?,?,?,'pending',?,?,?,?)",
+                (job_id, user_id, job_id, kind, len(keys), now, now, json.dumps(result)),
             )
         return job_id
 
@@ -471,11 +478,25 @@ class FileStore:
         max_bytes: int,
         max_items: int,
     ) -> bool:
+        return self.record_online_item(
+            job_id, user_id, index, outcome, problem, max_bytes, max_items
+        )
+
+    def record_online_item(
+        self,
+        job_id: str,
+        user_id: str,
+        index: int,
+        outcome: dict[str, Any],
+        problem: dict[str, Any] | None,
+        max_bytes: int,
+        max_items: int,
+    ) -> bool:
         """Commit the item result and any personal library write together."""
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             job = db.execute(
-                "SELECT processed,total,result FROM api_file_jobs WHERE id=? AND user_id=? AND mode='leetcode' AND status='running'",
+                "SELECT processed,total,result FROM api_file_jobs WHERE id=? AND user_id=? AND mode IN ('leetcode','codeforces') AND status='running'",
                 (job_id, user_id),
             ).fetchone()
             if job is None or job["processed"] != index:
@@ -569,7 +590,7 @@ class FileStore:
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             batch = db.execute(
-                "SELECT result FROM api_file_jobs WHERE id=? AND mode='leetcode'",
+                "SELECT result FROM api_file_jobs WHERE id=? AND mode IN ('leetcode','codeforces')",
                 (job_id,),
             ).fetchone()
             if batch is not None:
@@ -593,7 +614,7 @@ class FileStore:
         details = {"status_code": 409, "detail": "Import interrupted or timed out"}
         for row in rows:
             result: dict[str, Any] = details
-            if row["mode"] == "leetcode":
+            if row["mode"] in {"leetcode", "codeforces"}:
                 result = {**json.loads(row["result"]), **details}
                 for item in result["items"]:
                     if item["status"] == "pending":
