@@ -22,6 +22,7 @@ const known = [
   'import-recovery',
   'leetcode',
   'leetcode-batch',
+  'codeforces',
   'history',
   'all',
 ]
@@ -80,6 +81,20 @@ const leetcodeProblem = {
   difficulty: 'easy',
   source: 'personal',
 }
+
+const codeforcesProblem = {
+  problem_id: 'codeforces_1234_A',
+  title: 'Problem A',
+  difficulty: 'medium',
+  source: 'personal',
+}
+const codeforcesCandidates = ['A', 'B', 'C'].map((index) => ({
+  key: `1234_${index}`,
+  title: `Problem ${index}`,
+  rating: 1600,
+  tags: ['dp'],
+  source_url: `https://codeforces.com/problemset/problem/1234/${index}`,
+}))
 
 const batchCandidates = [
   ['45', 'Jump Game II', 'jump-game-ii'],
@@ -151,7 +166,10 @@ function mockRoute(context, job) {
             id: 'personal',
             label: '个人题目',
             problem_count:
-              1 + Number(job.status === 'completed') + Number(!!job.leetcode),
+              1 +
+              Number(job.status === 'completed') +
+              Number(!!job.leetcode) +
+              Number(!!job.codeforces),
           },
         ],
       })
@@ -181,6 +199,7 @@ function mockRoute(context, job) {
       ]
       if (job.status === 'completed') personal.push(recoveredProblem)
       if (job.leetcode) personal.push(leetcodeProblem)
+      if (job.codeforces) personal.push(codeforcesProblem)
       const items =
         source === 'shared'
           ? shared
@@ -211,6 +230,78 @@ function mockRoute(context, job) {
         return reply({ problem_id: 'leetcode-1', imported })
       })
     }
+    if (method === 'POST' && path === '/problems/import/codeforces/preview') {
+      assert.deepEqual(request.postDataJSON(), {
+        contest: 1234,
+        min_rating: 1500,
+        max_rating: 1700,
+        tags: ['dp', 'binary search'],
+        limit: 3,
+      })
+      if (job.cfPreviewError) return reply(null, job.cfPreviewError)
+      return reply(job.cfEmpty ? [] : codeforcesCandidates)
+    }
+    if (method === 'POST' && path === '/problems/import/codeforces/batch') {
+      assert.deepEqual(request.postDataJSON(), { keys: ['1234_A', '1234_B'] })
+      job.cfStarts = (job.cfStarts || 0) + 1
+      return reply(
+        { job_id: 'j-codeforces-batch', task_id: 't-cf', status: 'pending' },
+        202,
+      )
+    }
+    if (
+      method === 'POST' &&
+      path === '/problems/import/codeforces/batch/j-codeforces-batch/retry'
+    ) {
+      assert.deepEqual(request.postDataJSON(), { keys: ['1234_B'] })
+      return reply(
+        {
+          job_id: 'j-codeforces-retry',
+          task_id: 't-cf-retry',
+          status: 'pending',
+        },
+        202,
+      )
+    }
+    if (method === 'GET' && path.startsWith('/imports/j-codeforces-')) {
+      const retry = path.endsWith('-retry')
+      const complete = retry || job.cfComplete
+      job.codeforces = true
+      const items = retry
+        ? [{ key: '1234_B', status: 'imported' }]
+        : [
+            {
+              key: '1234_A',
+              status: job.cfStarts > 1 ? 'duplicate' : 'imported',
+            },
+            {
+              key: '1234_B',
+              ...(complete
+                ? { status: 'failed', error: 'timeout', retryable: true }
+                : { status: 'pending' }),
+            },
+          ]
+      return reply({
+        job_id: retry ? 'j-codeforces-retry' : 'j-codeforces-batch',
+        status: complete ? 'completed' : 'running',
+        processed: complete ? items.length : 1,
+        total: items.length,
+        percentage: complete ? 100 : 50,
+        result: {
+          kind: 'codeforces',
+          items,
+          imported: job.cfStarts > 1 && !retry ? 0 : 1,
+          duplicates: job.cfStarts > 1 && !retry ? 1 : 0,
+          failed: !retry && complete ? 1 : 0,
+        },
+      })
+    }
+    if (method === 'GET' && path === '/problems/personal/codeforces_1234_A')
+      return reply({
+        description: 'Output x plus one.',
+        source_url: codeforcesCandidates[0].source_url,
+        needs_manual_completion: true,
+      })
     if (method === 'POST' && path === '/problems/import/leetcode/preview') {
       assert.deepEqual(request.postDataJSON(), {
         tags: ['Dynamic Programming'],
@@ -555,6 +646,131 @@ async function leetCodeBatchScenario(page, job) {
   })
 }
 
+async function codeforcesScenario(page, job) {
+  await page.goto(`${base}/problems?source=personal&import=1`)
+  const panel = page.getByRole('region', { name: '从 Codeforces 筛选并导入' })
+  const preview = panel.getByRole('button', {
+    name: '预览 Codeforces 公开题目',
+  })
+  const confirm = panel.getByRole('button', { name: /确认导入/ })
+  await check(
+    'Codeforces 表单传递全部筛选，预览不提交，修改参数清除旧勾选',
+    async () => {
+      await panel.getByLabel('Codeforces 比赛号').fill('1234')
+      await panel.getByLabel('最低 rating').fill('1500')
+      await panel.getByLabel('最高 rating').fill('1700')
+      await panel.getByLabel('Codeforces 数量上限（1–50）').fill('3')
+      await panel
+        .getByLabel('Codeforces 标签（逗号分隔）')
+        .fill(' DP, binary search ')
+      await preview.click()
+      await panel.getByRole('checkbox', { name: '1234_A · Problem A' }).check()
+      assert.equal(
+        await panel.getByRole('link').first().getAttribute('href'),
+        codeforcesCandidates[0].source_url,
+      )
+      assert.equal(job.cfStarts || 0, 0)
+      await panel.getByLabel('最低 rating').fill('1800')
+      assert.ok(await preview.isDisabled())
+      assert.equal(await panel.getByRole('checkbox').count(), 0)
+      await panel.getByLabel('最低 rating').fill('1500')
+    },
+  )
+  await check('Codeforces 空预览与超时限流反馈可见', async () => {
+    job.cfEmpty = true
+    await preview.click()
+    await panel.getByText('没有符合条件的公开题目。').waitFor()
+    job.cfEmpty = false
+    for (const [status, message] of [
+      [408, 'Codeforces 请求超时，请重试。'],
+      [429, 'Codeforces 请求触发限流，请稍后重试。'],
+    ]) {
+      job.cfPreviewError = status
+      await preview.click()
+      await panel.getByRole('alert').filter({ hasText: message }).waitFor()
+    }
+    job.cfPreviewError = null
+  })
+  await check(
+    'Codeforces 仅确认勾选项，重复点击受锁定，刷新恢复原作业',
+    async () => {
+      await preview.click()
+      await panel.getByRole('checkbox', { name: '1234_A · Problem A' }).check()
+      await panel.getByRole('checkbox', { name: '1234_B · Problem B' }).check()
+      await confirm.click()
+      await page
+        .getByRole('status')
+        .filter({ hasText: '1 / 2（50%）' })
+        .waitFor()
+      assert.ok(await confirm.isDisabled())
+      assert.equal(job.cfStarts, 1)
+      await page.reload()
+      await page
+        .getByRole('status')
+        .filter({ hasText: '1 / 2（50%）' })
+        .waitFor()
+      assert.equal(job.cfStarts, 1)
+      job.cfComplete = true
+      await panel
+        .getByText('成功 1 · 跳过重复 0 · 失败 1')
+        .waitFor({ timeout: 10000 })
+    },
+  )
+  await check('Codeforces 逐题超时仅重试该项，保留成功结果', async () => {
+    await panel.getByText('Codeforces 请求超时，请重试。').waitFor()
+    await panel.getByRole('button', { name: '重试这道题' }).click()
+    await panel.getByText('成功 2 · 跳过重复 0 · 失败 0').waitFor()
+    assert.equal(
+      await panel.getByRole('button', { name: '重试这道题' }).count(),
+      0,
+    )
+  })
+  await check('Codeforces 个人详情显示来源、补全和公开样例边界', async () => {
+    const row = page.getByRole('row', { name: /codeforces_1234_A/ })
+    await row.getByRole('button', { name: '题目详情' }).click()
+    const dialog = page.getByRole('dialog', { name: /Problem A/ })
+    await dialog.getByText('Output x plus one.').waitFor()
+    assert.equal(
+      await dialog
+        .getByRole('link', { name: '在 Codeforces 查看原题' })
+        .getAttribute('href'),
+      codeforcesCandidates[0].source_url,
+    )
+    await dialog.getByText('公开样例或 Python 入口需人工补全。').waitFor()
+    await dialog
+      .getByText(
+        '仅导入公开题面与样例；公开样例不代表独立隐藏测试或正式评测覆盖。',
+      )
+      .waitFor()
+    await page.keyboard.press('Escape')
+  })
+  await check(
+    'Codeforces 重复项明确显示跳过，不被 LeetCode 结果混淆',
+    async () => {
+      await panel.getByLabel('Codeforces 比赛号').fill('1234')
+      await panel.getByLabel('最低 rating').fill('1500')
+      await panel.getByLabel('最高 rating').fill('1700')
+      await panel.getByLabel('Codeforces 数量上限（1–50）').fill('3')
+      await panel
+        .getByLabel('Codeforces 标签（逗号分隔）')
+        .fill('dp, binary search')
+      await preview.click()
+      await panel.getByRole('checkbox', { name: '1234_A · Problem A' }).check()
+      await panel.getByRole('checkbox', { name: '1234_B · Problem B' }).check()
+      await confirm.click()
+      await panel.getByText('成功 0 · 跳过重复 1 · 失败 1').waitFor()
+      await panel.getByText('题目已存在，已跳过。').waitFor()
+      assert.equal(await page.getByLabel('LeetCode 批量导入结果').count(), 0)
+    },
+  )
+  await page.screenshot({
+    path: resolve(outDir, 'codeforces.png'),
+    fullPage: true,
+    animations: 'disabled',
+  })
+  report.screenshots.push('codeforces.png')
+}
+
 async function importRecoveryScenario(page, job) {
   const progressPath = '/imports/j-import-large'
   const progressRequest = () =>
@@ -802,6 +1018,8 @@ try {
     await leetcodeScenario(page, job)
   if (scenario === 'all' || scenario === 'leetcode-batch')
     await leetCodeBatchScenario(page, job)
+  if (scenario === 'all' || scenario === 'codeforces')
+    await codeforcesScenario(page, job)
   await check('无未声明 API 请求', () => assert.deepEqual(report.unknown, []))
 } finally {
   const { writeFileSync, mkdirSync } = await import('node:fs')

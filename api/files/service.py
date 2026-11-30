@@ -23,6 +23,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from api.auth.service import AuthService
+from api.files.codeforces import CodeforcesCandidate, CodeforcesPreviewRequest
 from api.files.config import FileSettings
 from api.files.leetcode import LeetCodeCandidate, LeetCodePreviewRequest
 from api.files.parsing import (
@@ -36,6 +37,7 @@ from api.files.parsing import (
 )
 from api.files.store import FileStore
 from src.checkpoints import write_checkpoint
+from src.importers.codeforces import CodeforcesHTTPError, CodeforcesImporter
 from src.importers.leetcode import LeetCodeImporter, LeetCodeRateLimitError
 from src.models import NOT_EVALUABLE, ExecutionResult, Problem
 from src.reporting.chart_generator import ChartGenerator
@@ -78,6 +80,16 @@ def canonical_leetcode_link(value: str) -> str | None:
     match = _LEETCODE_LINK.fullmatch(value.strip())
     if match:
         return f"https://leetcode.com/problems/{match[1].lower()}/"
+    return None
+
+
+def canonical_codeforces_link(value: str) -> str | None:
+    if re.fullmatch(
+        r"https://codeforces\.com/problemset/problem/[1-9][0-9]{0,8}/[A-Z][A-Z0-9]{0,9}",
+        value,
+        re.ASCII,
+    ):
+        return value
     return None
 
 
@@ -394,6 +406,157 @@ class FileService:
                 if index + 1 < total:
                     importer.sleep(importer.batch_delay_seconds)
 
+    @staticmethod
+    def _codeforces_importer(
+        session: requests.Session, filters: CodeforcesPreviewRequest | None = None
+    ) -> CodeforcesImporter:
+        session.max_redirects = 0
+        options = filters.model_dump() if filters is not None else {}
+        return CodeforcesImporter(session=session, timeout=8, retries=0, **options)
+
+    @staticmethod
+    def _codeforces_upstream_error(error: Exception) -> HTTPException:
+        cause = error.__cause__ or error
+        if isinstance(cause, (requests.Timeout, TimeoutError)):
+            return HTTPException(408, "Codeforces request timed out")
+        if isinstance(cause, CodeforcesHTTPError):
+            if cause.status_code == 429:
+                return HTTPException(429, "Codeforces rate limit exceeded")
+            if cause.status_code == 403:
+                return HTTPException(404, "Codeforces problem is not publicly accessible")
+        return HTTPException(503, "Codeforces upstream unavailable")
+
+    @staticmethod
+    def _codeforces_candidate(row: dict[str, Any]) -> CodeforcesCandidate:
+        key = f"{row['contestId']}_{row['index']}"
+        return CodeforcesCandidate(
+            key=key,
+            title=row["name"],
+            rating=row.get("rating"),
+            tags=row.get("tags") or [],
+            source_url=CodeforcesImporter.problem_url.format(
+                contest_id=row["contestId"], index=row["index"]
+            ),
+        )
+
+    def preview_codeforces(
+        self, filters: CodeforcesPreviewRequest, user_id: str
+    ) -> list[CodeforcesCandidate]:
+        self.auth.limit("codeforces-import:" + user_id, self.settings.FILE_UPLOAD_RATE_LIMIT)
+        if not self.imports.acquire(blocking=False):
+            raise HTTPException(429, "Too many active imports")
+        try:
+            with requests.Session() as session:
+                importer = self._codeforces_importer(session, filters)
+                return [self._codeforces_candidate(row) for row in importer.list_public_problems()]
+        except (RuntimeError, requests.RequestException) as error:
+            raise self._codeforces_upstream_error(error) from None
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise HTTPException(503, "Codeforces preview unavailable") from None
+        finally:
+            self.imports.release()
+
+    def queue_codeforces_batch(
+        self, user_id: str, keys: list[str], retry_job_id: str | None = None
+    ) -> str:
+        self.auth.limit("codeforces-import:" + user_id, self.settings.FILE_UPLOAD_RATE_LIMIT)
+        selected = list(dict.fromkeys(keys))
+        if retry_job_id is not None:
+            job = self.store.job(retry_job_id, user_id)
+            result = job["result"]
+            items = result.get("items") if isinstance(result, dict) else None
+            if (
+                job["mode"] != "codeforces"
+                or job["status"] not in {"completed", "failed"}
+                or not isinstance(items, list)
+            ):
+                raise HTTPException(400, "Choose failed items from a finished Codeforces batch")
+            retryable = {item["key"] for item in items if item.get("retryable") is True}
+            if not retryable.issuperset(selected):
+                raise HTTPException(400, "Only retryable failures can be selected")
+        return self.store.create_online_job(
+            user_id, selected, self.settings.FILE_MAX_ACTIVE_IMPORTS, "codeforces"
+        )
+
+    def _process_codeforces_batch(
+        self,
+        job: dict[str, Any],
+        user_id: str,
+        should_pause: Callable[[], bool] | None,
+        on_progress: Callable[[int, int], None] | None,
+    ) -> None:
+        errors = {404: "unavailable", 408: "timeout", 429: "rate_limit", 503: "upstream"}
+        rows: dict[str, dict[str, Any]] | None = None
+        list_error: HTTPException | None = None
+        existing = {row["problem_id"]: row for row in self.store.dataset(user_id)}
+        with requests.Session() as session:
+            importer = self._codeforces_importer(session)
+            for index in range(job["processed"], job["total"]):
+                if should_pause is not None and should_pause():
+                    self.store.pause_job(job["id"])
+                    return
+                key = job["result"]["items"][index]["key"]
+                problem = existing.get("codeforces_" + key)
+                outcome: dict[str, Any] = {}
+                if problem is None:
+                    try:
+                        if rows is None and list_error is None:
+                            try:
+                                rows = {
+                                    f"{row['contestId']}_{row['index']}": row
+                                    for row in importer.list_public_problems()
+                                }
+                            except (RuntimeError, requests.RequestException) as error:
+                                list_error = self._codeforces_upstream_error(error)
+                            except (ValueError, KeyError, TypeError, AttributeError):
+                                list_error = HTTPException(503, "Codeforces preview unavailable")
+                        if list_error is not None:
+                            raise list_error
+                        row = (rows or {}).get(key)
+                        if row is None:
+                            raise HTTPException(404, "Codeforces problem unavailable")
+                        self._codeforces_candidate(row)
+                        try:
+                            raw = importer.fetch_statement(row, strict=True)
+                        except ValueError:
+                            raise HTTPException(404, "Codeforces statement unavailable") from None
+                        except (RuntimeError, requests.RequestException) as error:
+                            raise self._codeforces_upstream_error(error) from None
+                        converted = importer.transform_to_schema([raw])
+                        if len(converted) != 1:
+                            outcome = {
+                                "status": "failed",
+                                "error": "conversion",
+                                "retryable": False,
+                            }
+                        else:
+                            problem = converted[0].model_dump(mode="json")
+                    except HTTPException as error:
+                        outcome = {
+                            "status": "failed",
+                            "error": errors.get(error.status_code, "upstream"),
+                            "retryable": error.status_code != 404,
+                        }
+                    except (ValueError, KeyError, TypeError, AttributeError):
+                        outcome = {"status": "failed", "error": "conversion", "retryable": False}
+                if should_pause is not None and should_pause():
+                    self.store.pause_job(job["id"])
+                    return
+                if not self.store.record_online_item(
+                    job["id"],
+                    user_id,
+                    index,
+                    outcome,
+                    problem,
+                    self.settings.FILE_UPLOAD_MAX_BYTES,
+                    self.settings.FILE_IMPORT_MAX_ITEMS,
+                ):
+                    return
+                if on_progress is not None:
+                    on_progress(index + 1, job["total"])
+                if index + 1 < job["total"]:
+                    importer.sleep(0.2)
+
     def personal_problem(self, problem_id: str, user_id: str) -> dict[str, Any]:
         for problem in self.store.dataset(user_id):
             if problem["problem_id"] != problem_id:
@@ -404,7 +567,12 @@ class FileService:
                 "source_url": (
                     canonical_leetcode_link(source)
                     if problem.get("source_platform") == "leetcode" and isinstance(source, str)
-                    else None
+                    else (
+                        canonical_codeforces_link(source)
+                        if problem.get("source_platform") == "codeforces"
+                        and isinstance(source, str)
+                        else None
+                    )
                 ),
                 "needs_manual_completion": bool(problem.get("needs_manual_completion")),
             }
@@ -435,6 +603,9 @@ class FileService:
             job = self.store.job(job_id, user_id)
             if job["mode"] == "leetcode":
                 self._process_leetcode_batch(job, user_id, should_pause, on_progress)
+                return
+            if job["mode"] == "codeforces":
+                self._process_codeforces_batch(job, user_id, should_pause, on_progress)
                 return
             record = self.store.owned_file(job["file_id"], user_id, allow_expired=True)
             path = self.path(record["relative_path"], user_id)

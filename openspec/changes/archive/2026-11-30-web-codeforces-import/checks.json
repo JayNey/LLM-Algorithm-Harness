@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "name": "后端相关回归",
+      "result": "passed",
+      "note": "MPLCONFIGDIR=/tmp/issue531-mpl .venv/bin/python -m pytest tests/test_codeforces_importer.py tests/test_api_files.py tests/test_leetcode_batch_import.py tests/test_leetcode_import_lifecycle.py --no-cov -q；退出 0，170 passed。日志 /tmp/issue531-backend-regression.log"
+    },
+    {
+      "name": "API 端点契约与认证",
+      "result": "passed",
+      "note": ".venv/bin/python -m pytest tests/unit/test_api_endpoints.py --no-cov -q；退出 0，998 passed。日志 /tmp/issue531-endpoints.log"
+    },
+    {
+      "name": "前端测试",
+      "result": "passed",
+      "note": "frontend/ npm test；退出 0，391 passed。日志 /tmp/issue531-frontend-all-tests.log"
+    },
+    {
+      "name": "前端构建",
+      "result": "passed",
+      "note": "frontend/ npm run build；退出 0。存在既有大 chunk 提示。日志 /tmp/issue531-frontend-build.log"
+    },
+    {
+      "name": "浏览器集成回归（fixture）",
+      "result": "passed",
+      "note": "frontend/ CHROME_PATH=本机Chrome PROBLEM_QA_DIR=/tmp/issue531-browser-regression node scripts/verify-problems.mjs all；退出 0，25 assertions，failed=0，unknown=0。API 全部替换，不是真实上游 E2E。报告 /tmp/issue531-browser-regression/all.json"
+    },
+    {
+      "name": "Python 风格",
+      "result": "passed",
+      "note": "ruff check 与 black --check：8 个改动的 Python 文件，均退出 0。"
+    },
+    {
+      "name": "前端风格",
+      "result": "passed",
+      "note": "frontend/ npm run lint 与 prettier --check：退出 0，无格式问题。日志 /tmp/issue531-lint.log"
+    },
+    {
+      "name": "核心类型检查",
+      "result": "passed",
+      "note": "mypy --follow-imports=silent --disable-error-code import-untyped api/files/codeforces.py api/files/service.py api/files/store.py src/importers/codeforces.py；退出 0，4 source files。日志 /tmp/issue531-mypy-focused.log"
+    },
+    {
+      "name": "广域 mypy 增量对照",
+      "result": "passed",
+      "note": "完整 mypy 退出 1，存在 13 项既有错误；在 main 运行同范围检查也为 13 项，按文件与诊断文本比较 added=0，比较脚本退出 0。不是宣称完整 mypy 通过。日志 /tmp/issue531-mypy-{baseline,final}.log"
+    },
+    {
+      "name": "规格与差异",
+      "result": "passed",
+      "note": "comet classic openspec -- validate web-codeforces-import --strict 与 git diff --check 退出 0。任务 6/6；实现文件 16 个，范围授权见 rulings.md。"
+    }
+  ]
+}

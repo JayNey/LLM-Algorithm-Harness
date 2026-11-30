@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 from api.auth.service import AuthService, Principal
 from api.db.engine import get_db
+from api.files.codeforces import CodeforcesCandidate, CodeforcesPreviewRequest
 from api.files.config import FileSettings
 from api.files.leetcode import LeetCodeCandidate, LeetCodePreviewRequest
 from api.files.service import FileService
@@ -98,6 +99,14 @@ LEETCODE_CANDIDATE = LeetCodeCandidate(
     source_url=LEETCODE_URL,
 )
 LEETCODE_BATCH_JOB = {"job_id": "job-2", "task_id": "task-1", "status": "pending"}
+CODEFORCES_PREVIEW = CodeforcesPreviewRequest(contest=1234, min_rating=800, limit=5)
+CODEFORCES_CANDIDATE = CodeforcesCandidate(
+    key="1234_A",
+    title="Add One",
+    rating=800,
+    tags=["math"],
+    source_url="https://codeforces.com/problemset/problem/1234/A",
+)
 PERSONAL_PROBLEM_DETAIL = dict(
     description="Return the indices of the two numbers.",
     source_url=LEETCODE_URL,
@@ -937,6 +946,36 @@ CASES += [
         status=202,
     ),
     case(
+        "POST",
+        "/problems/import/codeforces/preview",
+        "files.preview_codeforces",
+        (CODEFORCES_PREVIEW, OWNER),
+        body=CODEFORCES_PREVIEW.model_dump(),
+        result=[CODEFORCES_CANDIDATE],
+        expected=[CODEFORCES_CANDIDATE.model_dump()],
+    ),
+    case(
+        "POST",
+        "/problems/import/codeforces/batch",
+        "files.queue_codeforces_batch",
+        (OWNER, ["1234_A"]),
+        body=dict(keys=["1234_A"]),
+        result="job-2",
+        expected=LEETCODE_BATCH_JOB,
+        status=202,
+    ),
+    case(
+        "POST",
+        "/problems/import/codeforces/batch/{job_id}/retry",
+        "files.queue_codeforces_batch",
+        (OWNER, ["1234_A"]),
+        kwargs=dict(retry_job_id="job-1"),
+        body=dict(keys=["1234_A"]),
+        result="job-2",
+        expected=LEETCODE_BATCH_JOB,
+        status=202,
+    ),
+    case(
         "GET",
         "/problems/personal/{problem_id}",
         "files.personal_problem",
@@ -1329,7 +1368,7 @@ def test_endpoint_happy_path(api, item):
     if item.path.startswith("/logs/"):
         api.monitor.owned_log_key.assert_called_once_with("task-1", OWNER)
         api.files.store.check_run.assert_not_called()
-    if item.target == "files.queue_leetcode_batch":
+    if item.target in {"files.queue_leetcode_batch", "files.queue_codeforces_batch"}:
         api.manager.enqueue_task.assert_called_once_with(
             task_type="import",
             entity_id="job-2",

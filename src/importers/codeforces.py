@@ -22,6 +22,14 @@ from src.utils.logging import get_logger
 logger = get_logger(__name__)
 
 
+class CodeforcesHTTPError(RuntimeError):
+    """Upstream HTTP status, retained for safe service-level error mapping."""
+
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"Codeforces HTTP error: {status_code}")
+
+
 class _TextParser(HTMLParser):
     """Small dependency-free HTML to text converter for public statements."""
 
@@ -45,6 +53,134 @@ class _TextParser(HTMLParser):
         value = re.sub(r"[ \t]+", " ", value)
         value = re.sub(r"\n[ \t]+", "\n", value)
         return re.sub(r"\n{3,}", "\n\n", value).strip()
+
+
+class _SectionTextParser(_TextParser):
+    """Read a specification div including nested markup, without adjacent sections."""
+
+    def __init__(self, section: str) -> None:
+        super().__init__()
+        self.section = section
+        self.depth = 0
+        self.finished = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "div":
+            classes = (dict(attrs).get("class") or "").split()
+            if self.depth:
+                self.depth += 1
+            elif not self.finished and self.section in classes:
+                self.depth = 1
+        if self.depth:
+            super().handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.depth:
+            super().handle_endtag(tag)
+            if tag == "div":
+                self.depth -= 1
+                self.finished = self.depth == 0
+
+    def handle_data(self, data: str) -> None:
+        if self.depth:
+            super().handle_data(data)
+
+
+class _StatementParser(HTMLParser):
+    """Extract the statement div while respecting nested div boundaries."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.depth = 0
+        self.found = False
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "div":
+            if self.depth:
+                self.depth += 1
+            elif not self.found and "problem-statement" in (dict(attrs).get("class") or "").split():
+                self.depth = 1
+                self.found = True
+        if self.depth:
+            self.parts.append(self.get_starttag_text() or "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.depth:
+            self.parts.append(f"</{tag}>")
+            if tag == "div":
+                self.depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.depth:
+            self.parts.append(data)
+
+    def handle_entityref(self, name: str) -> None:
+        self.handle_data(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self.handle_data(f"&#{name};")
+
+
+class _SampleTextParser(_TextParser):
+    """Preserve preformatted sample whitespace and Codeforces line divs."""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "br":
+            self.parts.append("\n")
+        elif tag == "div" and self.parts and not self.parts[-1].endswith("\n"):
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "div" and self.parts and not self.parts[-1].endswith("\n"):
+            self.parts.append("\n")
+
+    def text(self) -> str:
+        return "".join(self.parts).strip("\n")
+
+
+class _SampleParser(HTMLParser):
+    """Capture every input/output pre in the public sample-test container."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.depth = 0
+        self.kind: str | None = None
+        self.pre: _TextParser | None = None
+        self.inputs: list[str] = []
+        self.outputs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "div":
+            classes = (dict(attrs).get("class") or "").split()
+            if self.depth:
+                self.depth += 1
+                if "input" in classes:
+                    self.kind = "input"
+                elif "output" in classes:
+                    self.kind = "output"
+            elif "sample-test" in classes:
+                self.depth = 1
+        if self.depth and tag == "pre" and self.kind:
+            self.pre = _SampleTextParser()
+        elif self.pre is not None:
+            self.pre.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "pre" and self.pre is not None:
+            values = self.inputs if self.kind == "input" else self.outputs
+            values.append(self.pre.text())
+            self.pre = None
+        elif self.pre is not None:
+            self.pre.handle_endtag(tag)
+        if tag == "div" and self.depth:
+            self.depth -= 1
+            if not self.depth:
+                self.kind = None
+
+    def handle_data(self, data: str) -> None:
+        if self.pre is not None:
+            self.pre.handle_data(data)
 
 
 class CodeforcesImporter(ProblemImporter):
@@ -95,37 +231,55 @@ class CodeforcesImporter(ProblemImporter):
 
     def fetch_problems(self, source: str) -> list[dict[str, Any]]:
         """Fetch and filter the public problemset, then fetch statements."""
+        selected = self.list_public_problems()
+        output = [self.fetch_statement(problem) for problem in selected]
+        self.selected_problem_ids = [self._problem_id(item) for item in output]
+        return output
+
+    def list_public_problems(self) -> list[dict[str, Any]]:
+        """Read filtered metadata without fetching statements or writing a dataset."""
         if self.session is None:
             raise ImportError("requests package is required for Codeforces import")
         response = self._request(self.api_endpoint)
         payload = response.json()
         if payload.get("status") != "OK":
+            if str(payload.get("comment", "")).lower().startswith("call limit exceeded"):
+                raise CodeforcesHTTPError(429)
             raise RuntimeError(f"Codeforces API error: {payload.get('comment', 'unknown error')}")
         problems = (payload.get("result") or {}).get("problems") or []
-        selected = [problem for problem in problems if self._matches(problem)]
+        selected = [
+            problem
+            for problem in problems
+            if self._matches(problem) and str(problem.get("type", "")).lower() != "interactive"
+        ]
         selected.sort(key=lambda item: (item.get("contestId", 0), str(item.get("index", ""))))
         if self.limit:
             selected = selected[: self.limit]
-        output = []
-        for problem in selected:
-            if str(problem.get("type", "")).lower() == "interactive":
-                continue
-            item = dict(problem)
-            contest_id = item.get("contestId")
-            index = item.get("index")
-            if contest_id is None or not index:
-                item["_statement_error"] = "missing contestId or index"
-                output.append(item)
-                continue
+        return selected
+
+    def fetch_statement(self, problem: dict[str, Any], *, strict: bool = False) -> dict[str, Any]:
+        """Fetch one canonical problem path; Web callers retain per-item failures."""
+        item = dict(problem)
+        contest_id, index = item.get("contestId"), item.get("index")
+        try:
+            if (
+                not isinstance(contest_id, int)
+                or isinstance(contest_id, bool)
+                or contest_id < 1
+                or not isinstance(index, str)
+                or re.fullmatch(r"[A-Z][A-Z0-9]{0,9}", index, re.ASCII) is None
+            ):
+                raise ValueError("Invalid Codeforces problem identifier")
             item["_source_url"] = self.problem_url.format(contest_id=contest_id, index=index)
-            try:
-                statement = self._request(item["_source_url"]).text
-                item["_statement_html"] = statement
-            except Exception as exc:
-                item["_statement_error"] = str(exc)
-            output.append(item)
-        self.selected_problem_ids = [self._problem_id(item) for item in output]
-        return output
+            statement = self._request(item["_source_url"]).text
+            if strict and not re.search(r"class=[\"\'][^\"\']*problem-statement\b", statement):
+                raise ValueError("Public Codeforces statement unavailable")
+            item["_statement_html"] = statement
+        except Exception as exc:
+            if strict:
+                raise
+            item["_statement_error"] = str(exc)
+        return item
 
     def transform_to_schema(self, raw_data: Any) -> list[Problem]:
         items = raw_data if isinstance(raw_data, list) else [raw_data]
@@ -183,12 +337,15 @@ class CodeforcesImporter(ProblemImporter):
                     url,
                     headers={"User-Agent": "LLM-Algorithm-Harness/0.1"},
                     timeout=self.timeout,
+                    allow_redirects=False,
                 )
                 status = int(getattr(response, "status_code", 200))
+                if 300 <= status < 400:
+                    raise ValueError("Codeforces redirect refused")
                 if status == 404:
                     raise ValueError(f"Codeforces resource not found: {url}")
                 if status in {403, 429} or status >= 500:
-                    raise RuntimeError(f"Codeforces transient HTTP error: {status}")
+                    raise CodeforcesHTTPError(status)
                 if status >= 400:
                     raise ValueError(f"Codeforces request failed: HTTP {status}")
                 return response
@@ -279,46 +436,22 @@ class CodeforcesImporter(ProblemImporter):
     def parse_statement(content: str) -> tuple[str, str, str, list[tuple[str, str]]]:
         if not content:
             return "", "", "", []
-        statement = re.search(
-            r'<div[^>]*class="[^"]*problem-statement[^"]*"[^>]*>(.*)</div>\s*</div>\s*$',
-            content,
-            re.S | re.I,
+        statement = _StatementParser()
+        statement.feed(content)
+        body = "".join(statement.parts) if statement.found else content
+        sample_parser = _SampleParser()
+        sample_parser.feed(body)
+        samples = (
+            list(zip(sample_parser.inputs, sample_parser.outputs))
+            if len(sample_parser.inputs) == len(sample_parser.outputs)
+            else []
         )
-        body = statement.group(1) if statement else content
-        samples = []
-        for block in re.findall(
-            r'<div[^>]*class="[^"]*sample-test[^"]*"[^>]*>(.*?)</div>\s*</div>', body, re.S | re.I
-        ):
-            input_match = re.search(
-                r'<div[^>]*class="[^"]*input[^"]*"[^>]*>.*?<pre[^>]*>(.*?)</pre>',
-                block,
-                re.S | re.I,
-            )
-            output_match = re.search(
-                r'<div[^>]*class="[^"]*output[^"]*"[^>]*>.*?<pre[^>]*>(.*?)</pre>',
-                block,
-                re.S | re.I,
-            )
-            if input_match and output_match:
-                samples.append(
-                    (_clean_text(input_match.group(1)), _clean_text(output_match.group(1)))
-                )
-        body_without_samples = re.sub(
-            r'<div[^>]*class="[^"]*sample-tests[^"]*"[^>]*>.*', "", body, flags=re.S | re.I
-        )
-        input_match = re.search(
-            r'<div[^>]*class="[^"]*input-specification[^"]*"[^>]*>(.*?)</div>\s*</div>',
-            body,
-            re.S | re.I,
-        )
-        output_match = re.search(
-            r'<div[^>]*class="[^"]*output-specification[^"]*"[^>]*>(.*?)</div>\s*</div>',
-            body,
-            re.S | re.I,
-        )
-        input_text = _clean_text(input_match.group(1)) if input_match else ""
-        output_text = _clean_text(output_match.group(1)) if output_match else ""
-        return _clean_text(body_without_samples), input_text, output_text, samples
+        input_parser = _SectionTextParser("input-specification")
+        output_parser = _SectionTextParser("output-specification")
+        input_parser.feed(body)
+        output_parser.feed(body)
+        input_text, output_text = input_parser.text(), output_parser.text()
+        return _clean_text(body), input_text, output_text, samples
 
 
 def _clean_text(content: str) -> str:

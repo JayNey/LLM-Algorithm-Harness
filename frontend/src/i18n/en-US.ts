@@ -1,4 +1,36 @@
 export default {
+  '从 Codeforces 筛选并导入': 'Filter and import from Codeforces',
+  'Codeforces 比赛号': 'Codeforces contest ID',
+  '最低 rating': 'Minimum rating',
+  '最高 rating': 'Maximum rating',
+  'Codeforces 数量上限（1–50）': 'Codeforces limit (1–50)',
+  'Codeforces 标签（逗号分隔）': 'Codeforces tags (comma separated)',
+  '预览 Codeforces 公开题目': 'Preview public Codeforces problems',
+  'Codeforces 候选题目': 'Codeforces candidates',
+  'Codeforces 批量导入结果': 'Codeforces batch results',
+  '在 Codeforces 查看原题': 'View original on Codeforces',
+  '标签任一匹配；其他筛选条件取交集。每批最多 50 题。':
+    'Match any tag and all other filters. Up to 50 problems per batch.',
+  '仅导入公开题面与样例；公开样例不代表独立隐藏测试或正式评测覆盖。':
+    'Imports public statements and samples only. Samples do not represent independent hidden tests or official judging coverage.',
+  '确认后追加到个人题库；按题目 ID 跳过已有记录，不覆盖原题。':
+    'Confirmation appends to your personal library. Existing problem IDs are skipped without overwriting.',
+  '请输入最多 10 个 Codeforces 英文标签，用逗号分隔。':
+    'Enter up to 10 Codeforces tags in English, separated by commas.',
+  '请检查 Codeforces 筛选条件或选中题目。':
+    'Check the Codeforces filters or selected problems.',
+  'Codeforces 题目不存在或无法公开访问。':
+    'Codeforces problem does not exist or is not publicly accessible.',
+  'Codeforces 请求超时，请重试。':
+    'Codeforces request timed out. Please retry.',
+  'Codeforces 请求触发限流，请稍后重试。':
+    'Codeforces rate limit reached. Please retry later.',
+  '暂时无法连接 Codeforces，请稍后重试。':
+    'Codeforces is temporarily unavailable. Please retry later.',
+  'Codeforces 题目转换失败，需人工检查。':
+    'Codeforces problem conversion failed. Manual review is required.',
+  'Codeforces 批量导入任务失败，请重试。':
+    'Codeforces batch import failed. Please retry.',
   已开启质量分析: 'Quality analysis enabled',
   代码质量与演化分析: 'Code quality and evolution analysis',
   '默认关闭；开启会增加 CPU、执行耗时和沙箱采样开销，不增加模型调用。':

@@ -2,6 +2,8 @@
 
 from unittest.mock import Mock
 
+import pytest
+
 from src.importers.codeforces import CodeforcesImporter
 
 
@@ -73,6 +75,9 @@ def test_fetch_filters_and_transforms_public_problem():
     assert problem.public_test_cases[0].input == "1"
     assert problem.public_test_cases[0].expected_output == "2"
     assert problem.source_url.endswith("/1234/A")
+    assert "An integer x." in problem.constraints
+    assert "The answer." in problem.source_metadata["output_specification"]
+    assert "The answer." not in problem.constraints
 
 
 def test_rating_and_tag_filters_are_applied_before_detail_fetch():
@@ -143,3 +148,73 @@ def test_difficulty_mapping_and_api_failures():
         assert "limit" in str(exc)
     else:
         raise AssertionError("API failure must be surfaced")
+
+
+def test_metadata_preview_applies_all_filters_and_does_not_fetch_statements():
+    session = Mock()
+    row = {"contestId": 12, "index": "A", "name": "DP", "rating": 1600, "tags": ["dp"]}
+    session.get.return_value = Response(
+        {
+            "status": "OK",
+            "result": {
+                "problems": [
+                    {**row, "index": "Z", "tags": ["math"]},
+                    {**row, "index": "B", "tags": ["binary search"]},
+                    {**row, "contestId": 13},
+                    {**row, "index": "C", "rating": 1800},
+                    {**row, "index": "D", "rating": None},
+                    {**row, "index": "E", "type": "interactive"},
+                    row,
+                ]
+            },
+        }
+    )
+    importer = CodeforcesImporter(
+        session=session,
+        contest=12,
+        min_rating=1500,
+        max_rating=1700,
+        tags=[" DP ", "binary search"],
+        limit=2,
+    )
+    assert [row["index"] for row in importer.list_public_problems()] == ["A", "B"]
+    assert session.get.call_count == 1
+
+
+@pytest.mark.parametrize("contest,index", [(1, "../A"), ("1/../../", "A"), (True, "A")])
+def test_statement_rejects_untrusted_path_before_request(contest, index):
+    session = Mock()
+    with pytest.raises(ValueError):
+        CodeforcesImporter(session=session).fetch_statement(
+            {"contestId": contest, "index": index}, strict=True
+        )
+    session.get.assert_not_called()
+
+
+def test_web_statement_refuses_redirects_and_non_statement_content():
+    session = Mock()
+    importer = CodeforcesImporter(session=session, retries=0)
+    row = {"contestId": 1, "index": "A"}
+    for response in [Response(status_code=302), Response(text="<html>Challenge</html>")]:
+        session.get.return_value = response
+        with pytest.raises(ValueError):
+            importer.fetch_statement(row, strict=True)
+    assert session.get.call_args.kwargs["allow_redirects"] is False
+
+
+def test_statement_keeps_every_sample_and_bounds_nested_specification_sections():
+    content = """<div>Navigation</div><div class='problem-statement'>
+      <p>Statement &lt; x</p><div class="input-specification"><p>Read x.</p></div>
+      <div class="output-specification"><p>Print x.</p></div>
+      <div class="sample-tests"><div class="sample-test">
+        <div class="input"><pre><div class="test-example-line">1</div><div>2</div></pre></div>
+        <div class="output"><pre>3</pre></div>
+        <div class="input"><pre>4<br/>5</pre></div><div class="output"><pre>9</pre></div>
+      </div></div><div class="note">Explanation after samples.</div></div><div>Footer</div>"""
+    description, input_text, output_text, samples = CodeforcesImporter.parse_statement(content)
+    assert "Navigation" not in description and "Footer" not in description
+    assert "Statement < x" in description
+    assert "Explanation after samples." in description
+    assert input_text == "Read x."
+    assert output_text == "Print x."
+    assert samples == [("1\n2", "3"), ("4\n5", "9")]
